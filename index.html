@@ -56,6 +56,8 @@
   .bozza { min-height: 2.9em; padding: 0 4px; font-size: 16px; line-height: 1.45; }
   @media (max-width: 359px) { .bozza { min-height: 4.4em; } }
   a.scrivici { margin-top: 12px; padding: 12px; border-radius: 30px; background: var(--cta); border-color: var(--cta); color: var(--cta-testo); }
+  .posta { margin-top: 10px; font-size: 13px; color: var(--tenue); text-align: center; }
+  .posta a { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -72,6 +74,7 @@
   <div class="riquadro">
     <p class="bozza" aria-hidden="true">Ciao GS Print, <span id="idea"></span><span class="cursore"></span></p>
     <a class="scrivici" href="https://ig.me/m/_gs_print_"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg><span>Scrivi la tua idea</span></a>
+    <p class="posta">Oppure per mail: <a href="mailto:gsprint.prev@gmail.com?subject=Richiesta%20a%20GS%20Print&amp;body=Ciao%20GS%20Print%2C%20">gsprint.prev@gmail.com</a></p>
   </div>
   <a id="brano" hidden><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><g fill="none" stroke="#121212" stroke-linecap="round"><path d="M5.8 8.9c4.2-1.3 9-0.9 12.6 1.2" stroke-width="2.1"/><path d="M6.6 12.4c3.6-1 7.400-0.6 10.400 1.100" stroke-width="1.8"/><path d="M7.4 15.600c2.900-0.7 5.800-0.400 8.300 1" stroke-width="1.500"/></g></svg><span>Ascolta il brano</span></a>
   <p id="alternativa" hidden>Non usi Spotify? <a id="amazon">Ascoltala su Amazon Music</a></p>
