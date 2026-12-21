@@ -38,6 +38,7 @@
   #saluto small, #saluto strong { display: block; font-weight: 400; }
   #saluto small { font: 11px/1.4 Michroma, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   #saluto strong { font: min(58px, 14vw)/1.2 "Great Vibes", cursive; color: var(--logo); margin-top: 8px; }
+  body.anno-nuovo #saluto strong { font-size: min(46px, 11.5vw); }
   .invito { margin: 14px 0 26px; color: var(--tenue); font-size: 16px; line-height: 1.5; text-wrap: balance; }
   .cursore { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: currentColor; animation: lampeggia 1s steps(1) infinite; }
   @keyframes lampeggia { 50% { opacity: 0; } }
@@ -61,6 +62,17 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
+  body.anno-nuovo { --testo: #f6e2a6; --tenue: #d9bd74; --logo: #efd28a; --bordo: #c9a24a;
+    --oro: linear-gradient(115deg, #a97d24 0%, #e9c869 22%, #fff3c2 38%, #d9ac46 55%, #f7dc8c 74%, #b8892c 100%); }
+  body.anno-nuovo #logo { background: var(--oro); background-size: 220% 100%; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.anno-nuovo #saluto strong, body.anno-nuovo #saluto small, body.anno-nuovo #idea {
+    background: var(--oro); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: riflesso 6s ease-in-out infinite alternate; }
+  body.anno-nuovo #saluto strong { padding: 0 .12em; }
+  body.anno-nuovo a.scrivici { background: var(--oro); background-size: 220% 100%; border-color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.anno-nuovo main > a { color: var(--testo); border-color: var(--bordo); }
+  @keyframes riflesso { from { background-position: 0 0; } to { background-position: 100% 0; } }
 </style>
 </head>
 <body>
@@ -130,13 +142,14 @@
   ];
   var d = new Date(), prova = /^(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
   var oggi = prova ? +(prova[1] + prova[2]) : (d.getMonth() + 1) * 100 + d.getDate();
-  var nevica = false;
+  var nevica = false, fuochi = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // la neve solo nei temi invernali: gli altri periodi cambiano colori e saluto
-      nevica = p[2] === "natale" || p[2] === "anno-nuovo";
+      // neve a Natale, fuochi d'artificio a Capodanno: gli altri periodi cambiano colori e saluto
+      nevica = p[2] === "natale";
+      fuochi = p[2] === "anno-nuovo";
     }
   });
 
@@ -440,6 +453,80 @@
     };
     var stile = getComputedStyle(document.getElementById("logo"));
     maschera.src = (stile.maskImage || stile.webkitMaskImage).slice(5, -2);
+  })();
+
+  // Fuochi d'artificio di Capodanno. Toccando il logo o scuotendo il telefono ne parte una raffica.
+  if (fuochi) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var W, H, razzi = [], scintille = [], prossimo = 0;
+    var colori = ["#ffd76a", "#fff4d6", "#ff7a8a", "#7fd4ff", "#b79cff", "#8dffb0"];
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function lancia() {
+      var meta = H * (.08 + Math.random() * .38), y = H + 5;
+      razzi.push({ x: W * (.12 + Math.random() * .76), y: y, vx: (Math.random() - .5) * 1.2,
+                   vy: -Math.sqrt(2 * .12 * (y - meta)), colore: colori[Math.floor(Math.random() * colori.length)] });
+    }
+    function scoppia(r) {
+      var n = 46 + Math.floor(Math.random() * 30), forza = 2.2 + Math.random() * 1.8;
+      for (var i = 0; i < n; i++) {
+        var a = i / n * 6.283 + Math.random() * .2, v = forza * (.45 + Math.random() * .65);
+        scintille.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vita: 1,
+                         calo: .009 + Math.random() * .01, colore: Math.random() < .15 ? "#fff" : r.colore });
+      }
+    }
+    function tratto(x, y, x2, y2, colore, alfa, largo) {
+      c.globalAlpha = alfa; c.strokeStyle = colore; c.lineWidth = largo;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2); c.stroke();
+    }
+    function passo(t) {
+      if (t > prossimo) { lancia(); prossimo = t + 650 + Math.random() * 1100; }
+      c.clearRect(0, 0, W, H); c.lineCap = "round";
+      razzi = razzi.filter(function (r) {
+        r.vy += .12; r.x += r.vx; r.y += r.vy;
+        tratto(r.x, r.y, r.x - r.vx * 4, r.y - r.vy * 4, r.colore, .8, 2);
+        if (r.vy < -.6) return true;
+        scoppia(r); return false;
+      });
+      scintille = scintille.filter(function (s) {
+        s.vx *= .975; s.vy = s.vy * .975 + .035; s.x += s.vx; s.y += s.vy; s.vita -= s.calo;
+        if (s.vita <= 0) return false;
+        // tremolio finale, come le scintille che si spengono
+        if (s.vita > .35 || Math.random() < .7) tratto(s.x, s.y, s.x - s.vx * 3.5, s.y - s.vy * 3.5, s.colore, Math.min(1, s.vita), 1.8);
+        return true;
+      });
+      c.globalAlpha = 1;
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function raffica() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      for (var i = 0; i < 5; i++) setTimeout(lancia, i * 130);
+    }
+    var tasto = document.getElementById("logo"), prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) raffica();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    tasto.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      raffica();
+    });
+    ridimensiona();
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
   })();
 </script>
 </body>
