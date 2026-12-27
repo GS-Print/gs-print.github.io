@@ -27,8 +27,10 @@
     --logo: #c01742; --cta: #c01742; --cta-testo: #fff6f3; --bordo: rgba(192,23,66,.4);
   }
   body.pasqua {
-    --bg1: #fffbe3; --bg2: #cbe6b3; --testo: #213d29; --tenue: #44604a;
-    --logo: #6b3fa3; --cta: #6b3fa3; --cta-testo: #fffdf3; --bordo: rgba(107,63,163,.38);
+    --bg1: #fffdf2; --bg2: #dcebc0; --testo: #33401f; --tenue: #59633c;
+    --logo: #8a5f10; --cta: #e0b048; --cta-testo: #33240a; --bordo: #c79a35;
+    --oro: linear-gradient(115deg, #7d540c 0%, #b98620 22%, #dcae48 36%, #94680f 54%, #cf9d34 74%, #7d540c 100%);
+    --oro-chiaro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%);
   }
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -79,6 +81,10 @@
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
+  /* Pasqua: oro su logo, saluto, bordi e pulsante, come a Capodanno ma più scuro perché lo sfondo è chiaro */
+  body.pasqua #logo { background: var(--oro); background-size: 220% 100%; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.pasqua #saluto strong { padding: 0 .12em; background: var(--oro); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.pasqua a.scrivici { background: var(--oro-chiaro); background-size: 220% 100%; border-color: #c79a35; animation: riflesso 6s ease-in-out infinite alternate; }
   body.pasqua .riquadro { background: rgba(255,255,255,.72); }
   body.pasqua main > a { background: rgba(255,255,255,.6); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
@@ -810,8 +816,13 @@
     var tela = document.getElementById("neve"), c = tela.getContext("2d");
     var riquadro = document.querySelector(".riquadro");
     var W, H, uova = [], pioggia = [], farfalle = [], prato = [], corsa = null, prossima = 700, prima = 0;
-    var colori = [["#f28bb1", "#fff3b8"], ["#7cc6e8", "#ffffff"], ["#ffc94d", "#e8684a"], ["#a884dc", "#fff3b8"], ["#66c2a0", "#ffffff"]];
-    var petali = ["#f28bb1", "#ffc94d", "#a884dc", "#ffffff"];
+    // oro metallico per uova, fiori, farfalle e fiocco (coordinate locali di ogni figura)
+    var oro = c.createLinearGradient(-9, -18, 9, 2), polvere = [];
+    [[0, "#b8862a"], [.3, "#f0cd6c"], [.48, "#fff4c8"], [.68, "#dba83c"], [1, "#a87420"]].forEach(function (s) { oro.addColorStop(s[0], s[1]); });
+    // uova tutte d'oro alternate a uova color pastello decorate in oro
+    var colori = [[oro, "#fffdf2"], ["#f6b6c8", oro], [oro, "#8fb573"], ["#fffaf0", oro], [oro, "#fffdf2"], ["#a9d3e6", oro]];
+    var petali = ["#d9a52f", "#ffffff", "#e9bd4f", "#f6b6c8"];
+    for (var q = 0; q < 38; q++) polvere.push({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 1.100, v: .00012 + Math.random() * .00025, f: Math.random() * 6.3 });
     function ridimensiona() {
       var dpr = window.devicePixelRatio || 1;
       W = tela.clientWidth; H = tela.clientHeight;
@@ -852,6 +863,10 @@
       tondo("#9a6d48", -6, -2.500 + su, 7.500, 3, su * .7); tondo("#a87850", -6, -8, 7, 6);
       tondo("#b98a62", 12, -20, 8, 7.200); tondo("#e9cfae", 16, -17.500, 4, 3.200);
       tondo("#2c1c10", 14, -21.500, 1.300); tondo("#fff", 14.500, -22, .45); tondo("#e07a86", 19.500, -19, 1.500, 1.200);
+      // fiocco dorato al collo
+      c.translate(7, -12); c.fillStyle = oro; c.strokeStyle = "#a87420"; c.lineWidth = .6;
+      var fiocco = new Path2D("M0 0L-6.500 -4.500L-6.500 3.500ZM0 0L6.500 -3L6 4.500ZM0 0L-3.500 8L-.5 7ZM0 0L3 8.500L4.800 6Z"); c.fill(fiocco); c.stroke(fiocco);
+      tondo("#f0cd6c", 0, 0, 1.900);
       c.restore();
     }
     function disegnaFarfalla(f, t) {
@@ -875,6 +890,14 @@
           for (var k = 0; k < 5; k++) tondo(p.fiore, p.x + piega + Math.cos(k * 1.257) * 3, terra - alto + Math.sin(k * 1.257) * 3, 2.300);
           tondo("#f2a531", p.x + piega, terra - alto, 1.800);
         }
+      });
+
+      // pulviscolo dorato: scintille a quattro punte che salgono e luccicano
+      polvere.forEach(function (s) {
+        s.y -= s.v * dt; if (s.y < -.02) { s.y = 1.02; s.x = Math.random(); }
+        var luce = Math.max(0, Math.sin(t / 800 + s.f)), k = s.r * (1 + luce * 1.300);
+        c.save(); c.globalAlpha = .25 + .7 * luce; c.translate(s.x * W, s.y * H); c.scale(k, k); c.fillStyle = "#d09a2b";
+        c.fill(new Path2D("M0 -2.200Q.25 -.25 2.200 0Q.25 .25 0 2.200Q-.25 .25 -2.200 0Q-.25 -.25 0 -2.200Z")); c.restore();
       });
 
       farfalle.forEach(function (f) {
@@ -963,7 +986,7 @@
       piovono();
     });
     ridimensiona();
-    ["#f28bb1", "#7cc6e8", "#ffb52e"].forEach(function (col, i) {
+    [oro, "#f6b6c8", oro].forEach(function (col, i) {
       farfalle.push({ x: W * (.1 + i * .38), y: H * (.08 + i * .1), f: i * 2.1, verso: i % 2 ? -1 : 1, colore: col });
     });
     addEventListener("resize", ridimensiona);
