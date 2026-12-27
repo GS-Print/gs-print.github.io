@@ -36,6 +36,11 @@
     --logo: #ff9d3c; --cta: #ff9d3c; --cta-testo: #2a0f08; --bordo: rgba(255,140,40,.55);
     --zucca: linear-gradient(115deg, #e8650f 0%, #ff9a33 24%, #ffd08a 40%, #f57c1a 57%, #ffb55c 76%, #e8650f 100%);
   }
+  body.mamma {
+    --bg1: #7d3154; --bg2: #2b1027; --testo: #fdeee8; --tenue: #e8c0c4;
+    --logo: #f6bfae; --cta: #f6bfae; --cta-testo: #40142c; --bordo: rgba(240,175,155,.55);
+    --rosa: linear-gradient(115deg, #c97b6c 0%, #f3bba8 24%, #ffe9de 40%, #dc9382 57%, #f8cdbd 76%, #c97b6c 100%);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -80,8 +85,8 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* Epifania, San Valentino, Pasqua e Halloween: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
-  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio), body.halloween main > :not(.marchio) { position: relative; z-index: 1; }
+  /* Epifania, San Valentino, Pasqua, Halloween e Festa della Mamma: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio), body.halloween main > :not(.marchio), body.mamma main > :not(.marchio) { position: relative; z-index: 1; }
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
@@ -96,6 +101,13 @@
   body.halloween #saluto strong { font-size: min(50px, 12.5vw); padding: 0 .12em; background: var(--zucca); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
   body.halloween .riquadro { background: rgba(20,7,18,.66); }
   body.halloween main > a { background: rgba(20,7,18,.5); }
+  /* Festa della Mamma: oro rosa con riflesso su logo, saluto e pulsante; saluto su due righe */
+  body.mamma #logo, body.mamma a.scrivici { background: var(--rosa); background-size: 220% 100%; border-color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.mamma #saluto strong { font-size: min(43px, 11vw); line-height: 1.08; padding: 0 .12em .08em; background: var(--rosa); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  /* il saluto ha una riga in più: il logo cede lo spazio, così la pagina non si allunga */
+  body.mamma .marchio { --alto: clamp(100px, min(20.5vh, 50vw), 240px); --alto: clamp(100px, min(20.5svh, 50vw), 240px); }
+  body.mamma .riquadro { background: rgba(36,12,32,.6); }
+  body.mamma main > a { background: rgba(36,12,32,.48); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
@@ -196,18 +208,22 @@
   }
   var anno = prova && prova[1] ? +prova[1] : d.getFullYear();
   periodi.push([pasqua(anno, -7), pasqua(anno, 1), "pasqua", "Buona Pasqua"]);
-  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false, zucche = false;
+  // Festa della Mamma: seconda domenica di maggio; il tema va dal lunedì prima alla domenica
+  var domenica = 8 + (7 - new Date(anno, 4, 1).getDay()) % 7;
+  periodi.push([500 + domenica - 6, 500 + domenica, "mamma", "Buona Festa<br>della Mamma"]);
+  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false, zucche = false, paperelle = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua, zucche e fantasmini a Halloween: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua, zucche e fantasmini a Halloween, fiori e paperelle per la mamma: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
       befana = p[2] === "epifania";
       cuori = p[2] === "san-valentino";
       coniglio = p[2] === "pasqua";
       zucche = p[2] === "halloween";
+      paperelle = p[2] === "mamma";
     }
   });
 
@@ -1165,6 +1181,166 @@
       spavento();
     });
     ridimensiona();
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // Festa della Mamma: fiori che sbocciano intorno al logo, petali e una mamma papera con i suoi piccoli sul bordo del riquadro.
+  // Toccando il logo o scuotendo il telefono piovono fiori e salgono cuori.
+  if (paperelle) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var riquadro = document.querySelector(".riquadro"), logo = document.getElementById("logo");
+    var W, H, petali = [], pioggia = [], cuori = [], giardino = [], fila = null, prossima = 900, prima = 0, inizio = 0;
+    // tinte dei fiori: petali esterni, medi, interni
+    var tinte = [["#e8718f", "#f394aa", "#ffc3cd"], ["#f7c9bd", "#ffe0d6", "#fff3ec"], ["#c9486f", "#df6787", "#f394aa"], ["#f4a58a", "#fbc3a9", "#ffe2cf"]];
+    // mazzi ai due angoli del logo: posizione rispetto al logo (0-1), raggio, tipo (0 rosa, 1 margherita), tinta
+    var mazzi = [[-.05, .8, 13, 0, 0], [.1, .93, 16, 0, 1], [.27, 1.010, 11, 0, 2], [-.1, .95, 9, 1, 0], [.17, 1.060, 8, 1, 0], [-.08, .66, 8, 0, 3],
+                 [1.040, .13, 13, 0, 3], [.93, .01, 15, 0, 0], [.77, -.05, 10, 0, 1], [1.080, -.01, 9, 1, 0], [1.090, .27, 8, 0, 2]];
+    var foglie = [[-.13, .74, -2.500], [.02, 1.060, 2.200], [.36, .98, .2], [-.17, .87, 2.900], [1.130, .2, .4], [.67, -.03, 3.300], [1.010, -.09, -1.100], [1.120, .07, -.3]];
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      giardino = [];
+      for (var x = 6; x < W; x += 11 + Math.random() * 9) giardino.push({ x: x, h: 10 + Math.random() * 13, f: Math.random() * 6.3, t: Math.floor(Math.random() * 3), k: Math.floor(Math.random() * 4) });
+    }
+    function tondo(colore, x, y, rx, ry, a) { c.fillStyle = colore; c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, a || 0, 0, 6.3); c.fill(); }
+    function forma(colore, tracciato) { c.fillStyle = colore; c.fill(new Path2D(tracciato)); }
+    function dolce(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+    // fiore centrato in (0, 0) di raggio 10
+    function disegnaFiore(tipo, k) {
+      var i, a, col = tinte[k];
+      if (tipo) {
+        for (i = 0; i < 11; i++) { a = i * .571; tondo(i % 2 ? "#fffaf3" : "#f6e6df", Math.cos(a) * 6, Math.sin(a) * 6, 4.300, 1.900, a); }
+        tondo("#e9ab3f", 0, 0, 3.300); tondo("#f8cf6d", -.7, -.8, 1.800); return;
+      }
+      for (i = 0; i < 6; i++) { a = i * 1.047; tondo(col[0], Math.cos(a) * 5, Math.sin(a) * 5, 5, 4.500, a); }
+      for (i = 0; i < 5; i++) { a = .5 + i * 1.257; tondo(col[1], Math.cos(a) * 3.200, Math.sin(a) * 3.200, 3.900, 3.300, a); }
+      for (i = 0; i < 3; i++) { a = 1 + i * 2.094; tondo(col[2], Math.cos(a) * 1.500, Math.sin(a) * 1.500, 2.600, 2.100, a); }
+      c.strokeStyle = col[0]; c.lineWidth = .8; c.lineCap = "round"; c.stroke(new Path2D("M-1.800 .4C-1.500 -2 1.500 -2 1.500 0C1.500 1.500 -.4 1.500 -.4 .2"));
+    }
+    var foglia = "M0 0C4 -6 12 -6 17 0C12 5 4 5 0 0Z", cuore = new Path2D("M0 10C-15 -1 -11 -12 -5 -12C-2 -12 0 -9.500 0 -7.500C0 -9.500 2 -12 5 -12C11 -12 15 -1 0 10Z");
+    // papera rivolta a destra, zampe in (0, 0). piccola: anatroccolo giallo
+    function disegnaPapera(piccola, passo, ferma, t, f) {
+      var bianco = piccola ? "#ffd95a" : "#fffaf1", ombra = piccola ? "#f3bd37" : "#ecd9cd", dondola = ferma ? Math.sin(t / 500 + f) * .02 : Math.sin(passo) * .07;
+      [0, 3.140].forEach(function (g, n) {
+        var a = ferma ? 0 : Math.cos(passo + g) * 3.500, su = ferma ? 0 : Math.max(0, Math.sin(passo + g)) * 2;
+        c.strokeStyle = "#ef8f35"; c.lineWidth = 1.800; c.lineCap = "round"; c.beginPath(); c.moveTo(n * 3 - 1, -5); c.lineTo(n * 3 - 1 + a, -1 - su); c.stroke();
+        c.save(); c.translate(n * 3 - 1 + a, -su); forma("#ef8f35", "M-1.500 -1.500L5 -.8L5 .3L-1.500 .3Z"); c.restore();
+      });
+      c.save(); c.translate(0, -4); c.rotate(dondola); c.translate(0, 4);
+      forma(bianco, "M-18 -18C-15 -16.500 -12 -17 -8 -17.500C0 -18.500 6 -17 9 -14C14 -9 9 -3.500 0 -3.500C-10 -3.500 -14 -8 -18 -18Z");
+      var testa = piccola ? 7.300 : 6, ty = piccola ? -21 : -26;
+      c.strokeStyle = bianco; c.lineWidth = piccola ? 9 : 7.500; c.beginPath(); c.moveTo(6, -11); c.quadraticCurveTo(11, -15, 9.500, ty + 2); c.stroke();
+      c.save(); c.translate(-1, -11); c.rotate(ferma ? 0 : Math.sin(passo * 2) * .05); forma(ombra, "M5 -3C1 -6 -7 -5 -12 -4C-9 1 -3 4 2 3C6 2 7 -1 5 -3Z"); c.restore();
+      var gira = ferma && !piccola ? Math.sin(t / 700) * .12 : ferma ? -.18 : 0;
+      c.save(); c.translate(9.500, ty); c.rotate(gira);
+      forma("#f5a03f", "M4 -1.500C8 -2 11 -.5 13 1.200C10 3 6 3 4 2.500Z"); c.strokeStyle = "#cf7420"; c.lineWidth = .7; c.stroke(new Path2D("M5 1.100Q9 1.700 12 1.200"));
+      tondo(bianco, 0, 0, testa, testa * .95); tondo("rgba(240,120,130,.35)", 2, 2.500, 2, 1.300);
+      if ((t + f * 700) % 2700 < 130) { c.strokeStyle = "#3a1a26"; c.lineWidth = 1.100; c.stroke(new Path2D("M.8 -1.300H4")); }
+      else { tondo("#3a1a26", 2.400, -1.300, 1.300, 1.500); tondo("#fff", 2.900, -1.900, .5); }
+      if (!piccola) { c.save(); c.translate(-2.500, -5.500); c.rotate(-.3); forma("#e8718f", "M0 0L-6 -3.500L-6 3.500ZM0 0L6 -3.500L6 3.500Z"); tondo("#c9486f", 0, 0, 1.700); c.restore(); }
+      else { c.strokeStyle = ombra; c.lineWidth = 1.200; c.stroke(new Path2D("M-1 -6.500Q-2 -9 -4 -9M0 -6.500Q0 -9 -1.500 -10")); }
+      c.restore(); c.restore();
+    }
+    function cuoricino(x, y, g) { cuori.push({ x: x, y: y, g: g, vita: 1, f: Math.random() * 6.3, colore: Math.random() < .5 ? "#f394aa" : "#ffc3cd" }); }
+    function passo(t) {
+      var ms = Math.min(50, t - (prima || t)), dt = ms / 16.7; prima = t; inizio = inizio || t;
+      var r = riquadro.getBoundingClientRect(), l = logo.getBoundingClientRect(), bordo = r.top + 1;
+      c.clearRect(0, 0, W, H);
+
+      // aiuola in fondo alla pagina: segue lo scorrimento
+      var terra = Math.max(document.documentElement.scrollHeight - scrollY, H);
+      if (terra < H + 40) giardino.forEach(function (g) {
+        var piega = Math.sin(t / 1300 + g.f) * 2;
+        c.strokeStyle = "#6f9a72"; c.lineWidth = 1.800; c.lineCap = "round"; c.beginPath(); c.moveTo(g.x, terra + 2); c.quadraticCurveTo(g.x, terra - g.h / 2, g.x + piega, terra - g.h); c.stroke();
+        [-1, 1].forEach(function (v) { c.save(); c.translate(g.x, terra + 1); c.rotate(-1.570 + v * .6); c.scale(.62, .62); forma(v > 0 ? "#5c8763" : "#7dab7e", foglia); c.restore(); });
+        c.save(); c.translate(g.x + piega, terra - g.h); c.rotate(piega * .06);
+        if (g.t === 2) { forma(tinte[g.k][0], "M-5 -8L-2.500 -5.500L0 -9L2.500 -5.500L5 -8C6 -1 3 2 0 2C-3 2 -6 -1 -5 -8Z"); forma(tinte[g.k][1], "M0 -9C3 -5 3 0 0 2C-3 0 -3 -5 0 -9Z"); }
+        else { c.scale(.55, .55); disegnaFiore(g.t, g.k); }
+        c.restore();
+      });
+
+      petali.forEach(function (p) {
+        p.y += p.v * dt; p.x += Math.sin(t / 900 + p.f) * .45 * dt; p.a += .012 * dt;
+        if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, .55 + .45 * Math.sin(t / 700 + p.f)); c.globalAlpha = .8; forma(p.colore, "M0 -5C4 -4 5 2 0 5C-5 2 -4 -4 0 -5Z"); c.restore();
+      });
+
+      // corona di fiori: sbocciano uno dopo l'altro e poi dondolano piano
+      var scala = l.height / 183;
+      foglie.forEach(function (f, i) {
+        var k = dolce((t - inizio - 300 - i * 110) / 700); if (!k) return;
+        c.save(); c.translate(l.left + f[0] * l.width, l.top + f[1] * l.height); c.rotate(f[2] + Math.sin(t / 1100 + i) * .06); c.scale(scala * k, scala * k); forma(i % 2 ? "#6f9a72" : "#8bb88a", foglia);
+        c.strokeStyle = "rgba(40,70,48,.4)"; c.lineWidth = .7; c.stroke(new Path2D("M1 0H14")); c.restore();
+      });
+      mazzi.forEach(function (m, i) {
+        var k = dolce((t - inizio - 600 - i * 150) / 900); if (!k) return;
+        c.save(); c.translate(l.left + m[0] * l.width, l.top + m[1] * l.height); c.rotate((1 - k) * -1.500 + Math.sin(t / 1300 + i * 1.700) * .07);
+        var g = m[2] / 10 * scala * k * (1 + .03 * Math.sin(t / 800 + i)); c.scale(g, g); disegnaFiore(m[3], m[4]); c.restore();
+      });
+
+      // mamma papera e i piccoli: sbucano da dietro il riquadro, lo attraversano in fila e si rituffano
+      if (!fila && t > prossima) fila = { verso: Math.random() < .5 ? 1 : -1, avanti: 0, sosta: 0 };
+      if (fila) {
+        var lungo = r.width - 56, meta = lungo * .62, ferma = fila.avanti >= meta && fila.sosta < 2600;
+        if (ferma) {
+          var volta = Math.floor(fila.sosta / 420); fila.sosta += ms;
+          if (Math.floor(fila.sosta / 420) !== volta) cuoricino((fila.verso > 0 ? r.left + 28 + meta : r.right - 28 - meta) + (Math.random() - .5) * 26, bordo - 34, .38 + Math.random() * .25);
+        } else fila.avanti += .47 * dt;
+        c.save(); c.beginPath(); c.rect(0, 0, W, bordo); c.clip();
+        for (var i = 3; i >= 0; i--) {
+          // l'ultimo resta un po' indietro e recupera durante la sosta
+          var ritardo = i ? 16 + i * 21 + (i === 3 ? 15 * (1 - fila.sosta / 2600) : 0) : 0, p = fila.avanti - ritardo;
+          if (p <= 0 || p > lungo + 18) continue;
+          var corre = i === 3 && ferma, sotto = 44 * (1 - dolce(p / 15)) + 44 * dolce((p - lungo) / 16), salta = ferma && i && !corre ? Math.abs(Math.sin(t / 150 + i)) * 3 : 0;
+          c.save(); c.translate(fila.verso > 0 ? r.left + 28 + p : r.right - 28 - p, bordo + sotto - salta);
+          var g2 = i ? .56 : 1.050; c.scale(fila.verso * g2, g2); disegnaPapera(i > 0, t / (i ? 75 : 130) + i, ferma && !corre, t, i); c.restore();
+        }
+        c.restore();
+        if (fila.avanti > lungo + 125) { fila = null; prossima = t + 4500 + Math.random() * 3000; }
+      }
+
+      cuori = cuori.filter(function (h) {
+        h.vita -= .009 * dt; h.y -= .75 * dt; h.x += Math.sin(t / 260 + h.f) * .4 * dt;
+        if (h.vita <= 0) return false;
+        c.save(); c.globalAlpha = Math.min(1, h.vita * 1.800); c.translate(h.x, h.y); c.scale(h.g, h.g); c.fillStyle = h.colore; c.fill(cuore); c.restore();
+        return true;
+      });
+      pioggia = pioggia.filter(function (p) {
+        p.vy = Math.min(2.600, p.vy + .03 * dt); p.x += Math.sin(t / 500 + p.f) * .5 * dt; p.y += p.vy * dt; p.a += p.va * dt;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(p.g, p.g); disegnaFiore(p.tipo, p.k); c.restore();
+        return p.y < H + 20;
+      });
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function omaggio() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      for (var i = 0; i < 22; i++) pioggia.push({ x: Math.random() * W, y: -15 - Math.random() * H * .4, vy: 1, a: Math.random() * 6.3, va: (Math.random() - .5) * .06, g: .6 + Math.random() * .5, f: Math.random() * 6.3, tipo: i % 3 ? 0 : 1, k: i % 4 });
+      var l = logo.getBoundingClientRect();
+      for (i = 0; i < 12; i++) cuoricino(l.left + Math.random() * l.width, l.top + l.height * (.3 + Math.random() * .7), .5 + Math.random() * .5);
+    }
+    var prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) omaggio();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    logo.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      omaggio();
+    });
+    ridimensiona();
+    for (var q = 0; q < 14; q++) petali.push({ x: Math.random() * W, y: Math.random() * H, v: .3 + Math.random() * .4, a: Math.random() * 6.3, f: Math.random() * 6.3, colore: tinte[q % 4][1] });
     addEventListener("resize", ridimensiona);
     requestAnimationFrame(passo);
   })();
