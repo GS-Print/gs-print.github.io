@@ -18,6 +18,10 @@
     --bg1: #1b2350; --bg2: #070a18; --testo: #f7f3e8; --tenue: #b7bcdc;
     --logo: #efd28a; --cta: #efd28a; --cta-testo: #14102b; --bordo: rgba(239,210,138,.45);
   }
+  body.epifania {
+    --bg1: #43307a; --bg2: #140c2b; --testo: #f8eedd; --tenue: #c9bbe3;
+    --logo: #ffb067; --cta: #ffb067; --cta-testo: #2a1546; --bordo: rgba(255,176,103,.45);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -62,6 +66,10 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Epifania: la Befana e le caramelle passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio) { position: relative; z-index: 1; }
+  body.epifania .riquadro { background: rgba(20,12,43,.55); }
+  body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
   body.anno-nuovo { --testo: #f6e2a6; --tenue: #d9bd74; --logo: #efd28a; --bordo: #c9a24a;
     --oro: linear-gradient(115deg, #a97d24 0%, #e9c869 22%, #fff3c2 38%, #d9ac46 55%, #f7dc8c 74%, #b8892c 100%); }
@@ -142,18 +150,20 @@
   var periodi = [
     [1208, 1226, "natale", "Buon Natale"],
     [1227, 1231, "anno-nuovo", "Felice anno nuovo"],
-    [101, 106, "anno-nuovo", "Felice anno nuovo"]
+    [101, 104, "anno-nuovo", "Felice anno nuovo"],
+    [105, 106, "epifania", "Buona Epifania"]
   ];
   var d = new Date(), prova = /^(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
   var oggi = prova ? +(prova[1] + prova[2]) : (d.getMonth() + 1) * 100 + d.getDate();
-  var nevica = false, fuochi = false;
+  var nevica = false, fuochi = false, befana = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
+      befana = p[2] === "epifania";
     }
   });
 
@@ -527,6 +537,129 @@
       if (serveConsenso && !inAscolto)
         DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
       raffica();
+    });
+    ridimensiona();
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // Notte dell'Epifania: stelle, luna e la Befana che passa lasciando caramelle e qualche carbone.
+  // Toccando il logo o scuotendo il telefono ne cade una manciata.
+  if (befana) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var W, H, stelle = [], dolci = [], scie = [], volo = null, prossimo = 900, prima = 0;
+    var colori = ["#ff6b6b", "#ffd166", "#5fd3bc", "#ff9ecb", "#8ecbff"];
+    for (var i = 0; i < 70; i++) stelle.push({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.1, f: Math.random() * 6.3 });
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function dolce(x, y, vx, vy) {
+      dolci.push({ x: x, y: y, vx: vx, vy: vy, a: Math.random() * 6.3, va: (Math.random() - .5) * .12,
+                   carbone: Math.random() < .22, colore: colori[Math.floor(Math.random() * colori.length)], g: .8 + Math.random() * .4 });
+    }
+    function forma(colore, tracciato) { c.fillStyle = colore; c.fill(new Path2D(tracciato)); }
+    function linea(colore, largo, tracciato) { c.strokeStyle = colore; c.lineWidth = largo; c.stroke(new Path2D(tracciato)); }
+    function disegnaDolce(d) {
+      c.save(); c.translate(d.x, d.y); c.rotate(d.a); c.scale(d.g, d.g);
+      if (d.carbone) {
+        forma("#5a4d74", "M-7 -2L-3 -7L4 -6L8 0L4 6L-4 6Z");
+        forma("#85769f", "M-3 -7L4 -6L1 -1L-7 -2Z");
+      } else {
+        forma(d.colore, "M-6 0L-13 -5L-12 5ZM6 0L13 -5L12 5Z");
+        c.beginPath(); c.ellipse(0, 0, 7.5, 5.5, 0, 0, 6.3); c.fill();
+        c.lineCap = "round"; linea("rgba(255,255,255,.75)", 1.6, "M-2.500 -3.500L-.5 3.500M2 -4L4 2.500");
+      }
+      c.restore();
+    }
+    // disegnata verso destra in un riquadro di circa 110 x 70
+    function disegnaBefana(x, y, verso, incl) {
+      c.save(); c.translate(x, y); c.scale(verso, 1); c.rotate(incl); c.translate(-48, -36);
+      c.lineCap = "round"; c.lineJoin = "round";
+      c.shadowColor = "rgba(20,12,43,.7)"; c.shadowBlur = 5;   // la stacca dal logo
+      linea("#c98b4e", 3, "M14 52L98 41");
+      forma("#f0c069", "M20 47L-12 43L-8 50L-15 54L-8 58L-12 65L21 55Z");
+      linea("#a8662f", 2.5, "M17 47L18 56");
+      linea("#f8eedd", 4, "M54 46L61 58"); forma("#7a3b2e", "M57 56L64 55L72 60Q72 63 69 63L60 63Z");
+      forma("#a98a5c", "M46 38C30 42 20 32 26 20C29 13 37 12 43 17C52 22 54 32 46 38Z");
+      forma("#ff6b6b", "M29 23L36 21L38 28L31 30Z");
+      forma("#8f6be0", "M33 50C34 32 44 20 57 21C66 25 67 38 65 47C54 52 44 47 33 50Z");
+      forma("#6f4cc2", "M33 50C24 50 20 45 13 47C20 39 30 42 38 35Z");
+      linea("#8f6be0", 6, "M58 29L73 40"); c.fillStyle = "#f3c9a5"; c.beginPath(); c.arc(76, 42, 3, 0, 6.3); c.fill();
+      forma("#f3c9a5", "M58 13C58 7 68 5 70 11L77 16L71 17C71 22 62 24 59 19Z");
+      forma("#e23b57", "M67 4C56 1 49 9 52 19L46 25L56 24C59 25 62 24 63 21C58 17 60 9 70 8Z");
+      c.fillStyle = "#2a1546"; c.beginPath(); c.arc(68, 12, 1.1, 0, 6.3); c.fill();
+      c.restore();
+    }
+    function passo(t) {
+      var dt = Math.min(3, (t - (prima || t)) / 16.7); prima = t;
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = "#fff";
+      stelle.forEach(function (s) {
+        c.globalAlpha = .3 + .5 * Math.abs(Math.sin(t / 1400 + s.f));
+        c.beginPath(); c.arc(s.x * W, s.y * H, s.r, 0, 6.3); c.fill();
+      });
+      c.globalAlpha = 1;
+      var lx = W - 46, ly = 50;
+      var alone = c.createRadialGradient(lx, ly, 18, lx, ly, 80);
+      alone.addColorStop(0, "rgba(255,236,196,.3)"); alone.addColorStop(1, "rgba(255,236,196,0)");
+      c.fillStyle = alone; c.fillRect(lx - 80, ly - 80, 160, 160);
+      c.fillStyle = "#ffecc4"; c.beginPath(); c.arc(lx, ly, 23, 0, 6.3); c.fill();
+      c.fillStyle = "rgba(214,178,120,.35)";
+      [[-8, -5, 5], [7, 5, 6], [3, -12, 3]].forEach(function (m) { c.beginPath(); c.arc(lx + m[0], ly + m[1], m[2], 0, 6.3); c.fill(); });
+
+      if (!volo && t > prossimo) {
+        var verso = Math.random() < .5 ? 1 : -1;
+        volo = { verso: verso, x: verso > 0 ? -70 : W + 70, y: H * (.09 + Math.random() * .2), f: Math.random() * 6.3, lascia: 40 };
+      }
+      if (volo) {
+        volo.x += volo.verso * 1.35 * dt; volo.lascia -= 1.35 * dt;
+        var y = volo.y + Math.sin(t / 620 + volo.f) * 12;
+        scie.push({ x: volo.x - volo.verso * 60, y: y + 18 + (Math.random() - .5) * 16, r: .6 + Math.random() * 1.5, vita: 1 });
+        if (volo.lascia <= 0) { dolce(volo.x - volo.verso * 20, y + 20, volo.verso * .5, 0); volo.lascia = 45 + Math.random() * 55; }
+      }
+      c.fillStyle = "#ffd98a";
+      scie = scie.filter(function (s) {
+        s.vita -= .014 * dt; s.y += .15 * dt;
+        if (s.vita <= 0) return false;
+        c.globalAlpha = s.vita; c.beginPath(); c.arc(s.x, s.y, s.r, 0, 6.3); c.fill();
+        return true;
+      });
+      c.globalAlpha = 1;
+      dolci = dolci.filter(function (d) {
+        d.vy = Math.min(3.2, d.vy + .03 * dt); d.x += d.vx * dt; d.y += d.vy * dt; d.a += d.va * dt;
+        disegnaDolce(d);
+        return d.y < H + 20;
+      });
+      if (volo) {
+        disegnaBefana(volo.x, y, volo.verso, Math.cos(t / 620 + volo.f) * .06);
+        if (volo.x < -80 || volo.x > W + 80) { volo = null; prossimo = t + 2500 + Math.random() * 3500; }
+      }
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function manciata() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      for (var i = 0; i < 24; i++) dolce(Math.random() * W, -15 - Math.random() * H * .35, (Math.random() - .5) * .6, 1 + Math.random());
+    }
+    var tasto = document.getElementById("logo"), prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) manciata();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    tasto.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      manciata();
     });
     ridimensiona();
     addEventListener("resize", ridimensiona);
