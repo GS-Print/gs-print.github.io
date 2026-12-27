@@ -27,10 +27,9 @@
     --logo: #c01742; --cta: #c01742; --cta-testo: #fff6f3; --bordo: rgba(192,23,66,.4);
   }
   body.pasqua {
-    --bg1: #fffdf2; --bg2: #dcebc0; --testo: #33401f; --tenue: #59633c;
-    --logo: #8a5f10; --cta: #e0b048; --cta-testo: #33240a; --bordo: #c79a35;
-    --oro: linear-gradient(115deg, #7d540c 0%, #b98620 22%, #dcae48 36%, #94680f 54%, #cf9d34 74%, #7d540c 100%);
-    --oro-chiaro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%);
+    --bg1: #21614a; --bg2: #0a2a20; --testo: #fbf3da; --tenue: #d3dcb6;
+    --logo: #efd28a; --cta: #e0b048; --cta-testo: #33240a; --bordo: #c79a35;
+    --oro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%); --oro-chiaro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%);
   }
   * { box-sizing: border-box; margin: 0; }
   body {
@@ -81,12 +80,12 @@
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
-  /* Pasqua: oro su logo, saluto, bordi e pulsante, come a Capodanno ma più scuro perché lo sfondo è chiaro */
+  /* Pasqua: oro su logo, saluto, bordi e pulsante, come a Capodanno su sfondo verde smeraldo */
   body.pasqua #logo { background: var(--oro); background-size: 220% 100%; animation: riflesso 6s ease-in-out infinite alternate; }
   body.pasqua #saluto strong { padding: 0 .12em; background: var(--oro); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
   body.pasqua a.scrivici { background: var(--oro-chiaro); background-size: 220% 100%; border-color: #c79a35; animation: riflesso 6s ease-in-out infinite alternate; }
-  body.pasqua .riquadro { background: rgba(255,255,255,.72); }
-  body.pasqua main > a { background: rgba(255,255,255,.6); }
+  body.pasqua .riquadro { background: rgba(8,34,26,.6); }
+  body.pasqua main > a { background: rgba(8,34,26,.5); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
