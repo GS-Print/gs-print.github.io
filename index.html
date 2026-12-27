@@ -31,6 +31,11 @@
     --logo: #efd28a; --cta: #e0b048; --cta-testo: #33240a; --bordo: #c79a35;
     --oro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%); --oro-chiaro: linear-gradient(115deg, #cf9a2c 0%, #f3d781 25%, #fff1bd 40%, #dfae45 58%, #f6dc8b 78%, #cf9a2c 100%);
   }
+  body.halloween {
+    --bg1: #6a2a0e; --bg2: #1c0a1b; --testo: #fdeed8; --tenue: #e3bd9c;
+    --logo: #ff9d3c; --cta: #ff9d3c; --cta-testo: #2a0f08; --bordo: rgba(255,140,40,.55);
+    --zucca: linear-gradient(115deg, #e8650f 0%, #ff9a33 24%, #ffd08a 40%, #f57c1a 57%, #ffb55c 76%, #e8650f 100%);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -75,8 +80,8 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* Epifania, San Valentino e Pasqua: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
-  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio) { position: relative; z-index: 1; }
+  /* Epifania, San Valentino, Pasqua e Halloween: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio), body.halloween main > :not(.marchio) { position: relative; z-index: 1; }
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
@@ -86,6 +91,11 @@
   body.pasqua a.scrivici { background: var(--oro-chiaro); background-size: 220% 100%; border-color: #c79a35; animation: riflesso 6s ease-in-out infinite alternate; }
   body.pasqua .riquadro { background: rgba(8,34,26,.6); }
   body.pasqua main > a { background: rgba(8,34,26,.5); }
+  /* Halloween: arancio zucca con riflesso su logo, saluto e pulsante */
+  body.halloween #logo, body.halloween a.scrivici { background: var(--zucca); background-size: 220% 100%; border-color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.halloween #saluto strong { font-size: min(50px, 12.5vw); padding: 0 .12em; background: var(--zucca); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.halloween .riquadro { background: rgba(20,7,18,.66); }
+  body.halloween main > a { background: rgba(20,7,18,.5); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
@@ -170,7 +180,8 @@
     [1227, 1231, "anno-nuovo", "Felice anno nuovo"],
     [101, 104, "anno-nuovo", "Felice anno nuovo"],
     [105, 106, "epifania", "Buona Epifania"],
-    [208, 214, "san-valentino", "Buon San Valentino"]
+    [208, 214, "san-valentino", "Buon San Valentino"],
+    [1024, 1031, "halloween", "Buon Halloween"]
   ];
   var d = new Date(), prova = /^(?:(\d{4})-)?(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
   var oggi = prova ? +(prova[2] + prova[3]) : (d.getMonth() + 1) * 100 + d.getDate();
@@ -185,17 +196,18 @@
   }
   var anno = prova && prova[1] ? +prova[1] : d.getFullYear();
   periodi.push([pasqua(anno, -7), pasqua(anno, 1), "pasqua", "Buona Pasqua"]);
-  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false;
+  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false, zucche = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua, zucche e fantasmini a Halloween: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
       befana = p[2] === "epifania";
       cuori = p[2] === "san-valentino";
       coniglio = p[2] === "pasqua";
+      zucche = p[2] === "halloween";
     }
   });
 
@@ -988,6 +1000,171 @@
     [oro, "#f6b6c8", oro].forEach(function (col, i) {
       farfalle.push({ x: W * (.1 + i * .38), y: H * (.08 + i * .1), f: i * 2.1, verso: i % 2 ? -1 : 1, colore: col });
     });
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // Halloween: zucche accese sul bordo del riquadro, un fantasmino che fa cucù, pipistrelli, un ragnetto e il cimitero in fondo.
+  // Toccando il logo o scuotendo il telefono esce uno stormo di pipistrelli e le zucche ridono.
+  if (zucche) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var riquadro = document.querySelector(".riquadro"), logo = document.getElementById("logo");
+    var W, H, stormo = [], cucu = null, volante = null, lapidi = [], occhi = [], prossimoCucu = 1300, prossimoVolo = 5000, prossimiPipi = 600, ride = 0, prima = 0;
+    var lanterne = [{ x: .1, g: 1, f: 0 }, { x: .19, g: .72, f: 2 }, { x: .89, g: .9, f: 4 }];
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lapidi = []; occhi = [];
+      for (var x = 14; x < W; x += 34 + Math.random() * 34) {
+        lapidi.push({ x: x, t: Math.floor(Math.random() * 3), g: .8 + Math.random() * .35, a: (Math.random() - .5) * .22 });
+        if (Math.random() < .5) occhi.push({ x: x + 17, f: Math.random() * 5000 });
+      }
+    }
+    function tondo(colore, x, y, rx, ry, a) { c.fillStyle = colore; c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, a || 0, 0, 6.3); c.fill(); }
+    function forma(colore, tracciato) { c.fillStyle = colore; c.fill(new Path2D(tracciato)); }
+    // zucca con la base in (0, 0), larga circa 28
+    function disegnaZucca(l, t) {
+      var luce = .72 + .16 * Math.sin(t / 90 + l.f) + .12 * Math.sin(t / 37 + l.f * 2), allegra = ride > t;
+      if (allegra) luce = 1.1;
+      c.save(); c.scale(l.g, l.g);
+      if (allegra) { c.translate(0, -Math.abs(Math.sin(t / 95 + l.f)) * 6); c.rotate(Math.sin(t / 70 + l.f) * .1); }
+      var alone = c.createRadialGradient(0, -10, 4, 0, -10, 32);
+      alone.addColorStop(0, "rgba(255,170,60," + .42 * luce + ")"); alone.addColorStop(1, "rgba(255,170,60,0)");
+      c.fillStyle = alone; c.fillRect(-32, -42, 64, 64);
+      forma("#5d7a35", "M-2 -18C-2 -22 -4 -24 -6 -25L-2.500 -27C.5 -25 2 -22 2 -18Z");
+      tondo("#c9500c", -8.500, -9.500, 6, 9); tondo("#c9500c", 8.500, -9.500, 6, 9);
+      tondo("#e8680f", -4.500, -9.700, 6.200, 9.700); tondo("#e8680f", 4.500, -9.700, 6.200, 9.700); tondo("#f88423", 0, -9.800, 5, 9.800);
+      var fiamma = "rgba(255," + Math.round(205 + 40 * Math.min(1, luce)) + ",110," + Math.min(1, .5 + luce * .5) + ")";
+      forma(fiamma, "M-8.500 -10L-5.500 -15L-2.500 -10ZM8.500 -10L5.500 -15L2.500 -10ZM-1.200 -7.500L0 -9.700L1.200 -7.500Z");
+      forma(fiamma, allegra ? "M-9 -7L-6 -6L-5 -4.500L-3.500 -6L3.500 -6L5 -4.500L6 -6L9 -7C7.500 0 -7.500 0 -9 -7Z" : "M-9 -7L-6 -5.500L-4.500 -4L-3 -5.300L0 -5L3 -5.300L4.500 -4L6 -5.500L9 -7C7 -1.500 3 -1.800 1.500 -1.700L.8 -3L-.8 -3L-1.500 -1.700C-3 -1.800 -7 -1.500 -9 -7Z");
+      c.restore();
+    }
+    // fantasmino con l'orlo in (0, 0), alto circa 32
+    function disegnaFantasma(t, sguardo, bocca, mani) {
+      c.beginPath(); c.moveTo(-11, -2); c.bezierCurveTo(-13, -36, 13, -36, 11, -2);
+      for (var i = 0; i < 4; i++) { var x = 11 - i * 5.5; c.quadraticCurveTo(x - 1.400, 3.500 + Math.sin(t / 160 + i) * 1.800, x - 2.750, -.5); c.quadraticCurveTo(x - 4, -3, x - 5.500, -1); }
+      c.closePath(); c.fillStyle = "rgba(255,250,242,.95)"; c.fill();
+      [-1, 1].forEach(function (l) { c.save(); c.translate(l * 10.500, -13); c.rotate(l * (-.5 - mani * 1.100)); tondo("rgba(255,250,242,.95)", l * 3, 0, 4.600, 2.700); c.restore(); });
+      if (t % 3100 < 130) { c.strokeStyle = "#2b1226"; c.lineWidth = 1.300; c.lineCap = "round"; c.stroke(new Path2D("M-6 -17.500H-2.500M2.500 -17.500H6")); }
+      else [-4.200, 4.200].forEach(function (x) { tondo("#2b1226", x + sguardo, -17.500, 1.900, 2.700); tondo("#fff", x + sguardo + .6, -18.600, .7); });
+      tondo("#2b1226", sguardo * .8, -11.500, 1.600 + bocca * .9, 1 + bocca * 2.200); tondo("rgba(255,140,120,.45)", -7, -13.500, 1.900, 1.200); tondo("rgba(255,140,120,.45)", 7, -13.500, 1.900, 1.200);
+    }
+    function disegnaPipistrello(p, t) {
+      var b = Math.sin(t / 62 + p.f);
+      c.save(); c.translate(p.x, p.y); c.scale(p.g, p.g); c.rotate(p.vx * .05);
+      c.beginPath(); c.moveTo(0, -3);
+      c.quadraticCurveTo(6, -6 - 4 * b, 16, -3 - 8 * b); c.quadraticCurveTo(12, -1 - 4 * b, 11, 3 - 4 * b); c.quadraticCurveTo(8, 0 - 2 * b, 6, 4 - 2 * b); c.quadraticCurveTo(3, 2, 0, 6);
+      c.quadraticCurveTo(-3, 2, -6, 4 - 2 * b); c.quadraticCurveTo(-8, 0 - 2 * b, -11, 3 - 4 * b); c.quadraticCurveTo(-12, -1 - 4 * b, -16, -3 - 8 * b); c.quadraticCurveTo(-6, -6 - 4 * b, 0, -3);
+      c.fillStyle = "#12060f"; c.fill(); c.strokeStyle = "rgba(255,165,80,.45)"; c.lineWidth = .7; c.stroke();
+      tondo("#12060f", 0, -2, 3.200, 4.200); forma("#12060f", "M-3 -4L-3.200 -9L-.4 -5.500L.4 -5.500L3.200 -9L3 -4Z");
+      tondo("#ffc24d", -1.200, -3.300, .75); tondo("#ffc24d", 1.200, -3.300, .75);
+      c.restore();
+    }
+    function pipistrello(x, y, vx, vy) { stormo.push({ x: x, y: y, vx: vx, vy: vy, g: .6 + Math.random() * .5, f: Math.random() * 6.3 }); }
+    function disegnaRagno(t) {
+      var x = 26, y = H * .13 + Math.sin(t / 1700) * H * .075;
+      c.save(); c.translate(x + Math.sin(t / 1100) * 3, 0);
+      c.strokeStyle = "rgba(255,235,215,.5)"; c.lineWidth = .8; c.beginPath(); c.moveTo(-Math.sin(t / 1100) * 3, 0); c.lineTo(0, y - 6); c.stroke();
+      c.translate(0, y); c.strokeStyle = "#12060f"; c.lineWidth = 1.500; c.lineCap = "round"; c.lineJoin = "round";
+      [-1, 1].forEach(function (l) { for (var i = 0; i < 4; i++) { var m = Math.sin(t / 210 + i * 1.500) * 1.200; c.beginPath(); c.moveTo(l * 3, -1 + i); c.lineTo(l * (9 + (i % 3 ? 1 : 0)), -7 + i * 3.600 + m); c.lineTo(l * 12, -2 + i * 4.200 + m); c.stroke(); } });
+      tondo("#1b0a18", 0, 0, 6.800, 6.300); tondo("rgba(255,157,60,.9)", 0, -3.300, 1.500, 1.100);
+      tondo("#fff", -2.300, 1.600, 1.900); tondo("#fff", 2.300, 1.600, 1.900); tondo("#12060f", -2, 2, .9); tondo("#12060f", 2, 2, .9);
+      c.restore();
+    }
+    function passo(t) {
+      var ms = Math.min(50, t - (prima || t)), dt = ms / 16.7; prima = t;
+      var r = riquadro.getBoundingClientRect(), bordo = r.top + 1;
+      c.clearRect(0, 0, W, H);
+
+      // cimitero in fondo alla pagina: segue lo scorrimento
+      var terra = Math.max(document.documentElement.scrollHeight - scrollY, H);
+      if (terra < H + 50) {
+        c.save(); c.translate(0, terra);
+        lapidi.forEach(function (l) {
+          c.save(); c.translate(l.x, -3); c.rotate(l.a); c.scale(l.g, l.g);
+          forma("#5b3a55", l.t === 0 ? "M-7 4V-12C-7 -21 7 -21 7 -12V4Z" : l.t === 1 ? "M-2.500 4C-1.500 -4 -2 -9 -7 -15C-3.500 -13 -2 -12 -1.200 -10C-1 -15 -2 -18 -1.500 -22C0 -18 .8 -15 .8 -11C2.500 -14 5 -16 8 -17C4.500 -13 2 -8 2.500 4Z" : "M-6 4V-15L0 -19L6 -15V4Z");
+          if (l.t !== 1) { c.strokeStyle = "rgba(28,10,27,.7)"; c.lineWidth = 1.300; c.stroke(new Path2D("M-3 -11H3M-3 -8H3M-3 -5H1")); }
+          c.restore();
+        });
+        c.fillStyle = "#0c040b"; c.beginPath(); c.moveTo(0, 4);
+        for (var x = 0; x <= W + 8; x += 8) c.lineTo(x, -5 - 2.500 * Math.sin(x / 31) - 1.500 * Math.sin(x / 11));
+        c.lineTo(W, 4); c.fill();
+        occhi.forEach(function (o) { if ((t + o.f) % 5000 < 3600 && (t + o.f) % 1300 > 110) { tondo("#ffc24d", o.x - 2.500, -4, 1.400, 1.100); tondo("#ffc24d", o.x + 2.500, -4, 1.400, 1.100); } });
+        for (var n = 0; n < 4; n++) {
+          var nx = ((t / 60 * (n % 2 ? 1 : .7) + n * W / 3) % (W + 260)) - 130, neb = c.createRadialGradient(nx, 0, 4, nx, 0, 110);
+          neb.addColorStop(0, "rgba(255,214,180,.16)"); neb.addColorStop(1, "rgba(255,214,180,0)");
+          c.save(); c.scale(1, .25); c.fillStyle = neb; c.fillRect(nx - 110, -110, 220, 220); c.restore();
+        }
+        c.restore();
+      }
+
+      disegnaRagno(t);
+
+      // un fantasmino attraversa ogni tanto la pagina all'altezza del logo
+      if (!volante && t > prossimoVolo) { var v = Math.random() < .5 ? 1 : -1; volante = { verso: v, x: v > 0 ? -30 : W + 30, y: H * (.12 + Math.random() * .14) }; }
+      if (volante) {
+        volante.x += volante.verso * .75 * dt;
+        c.save(); c.globalAlpha = .88; c.translate(volante.x, volante.y + Math.sin(t / 480) * 9); c.rotate(volante.verso * .14 + Math.sin(t / 480) * .06);
+        disegnaFantasma(t, volante.verso * 1.500, .3 + .3 * Math.sin(t / 300), .4 + .4 * Math.sin(t / 240)); c.restore();
+        if (volante.x < -40 || volante.x > W + 40) { volante = null; prossimoVolo = t + 7000 + Math.random() * 5000; }
+      }
+
+      // cucù: spunta da dietro il riquadro, poi si rituffa. Sotto il bordo non si disegna nulla
+      c.save(); c.beginPath(); c.rect(0, 0, W, bordo); c.clip();
+      if (!cucu && t > prossimoCucu) cucu = { x: .32 + Math.random() * .42, tempo: 0 };
+      if (cucu) {
+        cucu.tempo += ms;
+        var m = cucu.tempo, su = m < 500 ? m / 500 * 13 : m < 1300 ? 13 : m < 1550 ? 13 + (m - 1300) / 250 * 25 : m < 3300 ? 38 + Math.sin(m / 190) * 2 : 38 - (m - 3300) / 350 * 42;
+        var guarda = m < 1300 ? Math.sin(m / 170) * 2 : Math.sin(m / 420) * 1.500, buh = m > 1400 && m < 2300 ? 1 : .1;
+        c.save(); c.translate(r.left + cucu.x * r.width, bordo + 34 - su); disegnaFantasma(t, guarda, buh, m > 1400 && m < 3200 ? .7 + .3 * Math.sin(m / 90) : 0); c.restore();
+        if (m > 3700) { cucu = null; prossimoCucu = t + 2500 + Math.random() * 3000; }
+      }
+      c.restore();
+      lanterne.forEach(function (l) { c.save(); c.translate(r.left + l.x * r.width, bordo + 1); disegnaZucca(l, t); c.restore(); });
+
+      if (t > prossimiPipi) {
+        var verso = Math.random() < .5 ? 1 : -1, y0 = H * (.05 + Math.random() * .3);
+        for (var i = 0; i < 3; i++) pipistrello(verso > 0 ? -20 - i * 34 : W + 20 + i * 34, y0 + (i % 2) * 22, verso * (1.300 + Math.random() * .4), 0);
+        prossimiPipi = t + 5500 + Math.random() * 3500;
+      }
+      stormo = stormo.filter(function (p) {
+        p.x += p.vx * dt; p.y += (p.vy + Math.sin(t / 260 + p.f) * .7) * dt;
+        disegnaPipistrello(p, t);
+        return p.x > -130 && p.x < W + 130 && p.y > -40 && p.y < H + 40;
+      });
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function spavento() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      var r = logo.getBoundingClientRect();
+      for (var i = 0; i < 22; i++) {
+        var a = i / 22 * 6.283 + Math.random() * .25, v = 2 + Math.random() * 1.800;
+        pipistrello(r.left + r.width / 2, r.top + r.height / 2, Math.cos(a) * v, Math.sin(a) * v);
+      }
+      ride = prima + 1900;
+      if (!cucu) prossimoCucu = 0;
+    }
+    var prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) spavento();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    logo.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      spavento();
+    });
+    ridimensiona();
     addEventListener("resize", ridimensiona);
     requestAnimationFrame(passo);
   })();
