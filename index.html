@@ -26,6 +26,10 @@
     --bg1: #fff3ef; --bg2: #f8c3c9; --testo: #56102a; --tenue: #7d2f49;
     --logo: #c01742; --cta: #c01742; --cta-testo: #fff6f3; --bordo: rgba(192,23,66,.4);
   }
+  body.pasqua {
+    --bg1: #fffbe3; --bg2: #cbe6b3; --testo: #213d29; --tenue: #44604a;
+    --logo: #6b3fa3; --cta: #6b3fa3; --cta-testo: #fffdf3; --bordo: rgba(107,63,163,.38);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -70,11 +74,13 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* Epifania e San Valentino: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
-  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio) { position: relative; z-index: 1; }
+  /* Epifania, San Valentino e Pasqua: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio) { position: relative; z-index: 1; }
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
+  body.pasqua .riquadro { background: rgba(255,255,255,.72); }
+  body.pasqua main > a { background: rgba(255,255,255,.6); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
@@ -153,7 +159,7 @@
   }
 
   // Temi in base alla data del telefono: [dal, al, classe, saluto], date come MMGG (inclusi).
-  // Per provare un periodo: ?data=12-31 in fondo all'indirizzo.
+  // Per provare un periodo: ?data=12-31 in fondo all'indirizzo (o ?data=2027-03-28 per un anno preciso).
   var periodi = [
     [1208, 1226, "natale", "Buon Natale"],
     [1227, 1231, "anno-nuovo", "Felice anno nuovo"],
@@ -161,18 +167,30 @@
     [105, 106, "epifania", "Buona Epifania"],
     [208, 214, "san-valentino", "Buon San Valentino"]
   ];
-  var d = new Date(), prova = /^(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
-  var oggi = prova ? +(prova[1] + prova[2]) : (d.getMonth() + 1) * 100 + d.getDate();
-  var nevica = false, fuochi = false, befana = false, cuori = false;
+  var d = new Date(), prova = /^(?:(\d{4})-)?(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
+  var oggi = prova ? +(prova[2] + prova[3]) : (d.getMonth() + 1) * 100 + d.getDate();
+  // Pasqua cambia data ogni anno: si calcola (algoritmo gregoriano) e il tema va dalla domenica delle Palme a Pasquetta
+  function pasqua(anno, giorni) {
+    var a = anno % 19, b = Math.floor(anno / 100), e = anno % 100;
+    var h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    var l = (32 + 2 * (b % 4) + 2 * Math.floor(e / 4) - h - e % 4) % 7;
+    var n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+    var g = new Date(anno, Math.floor(n / 31) - 1, n % 31 + 1 + giorni);
+    return (g.getMonth() + 1) * 100 + g.getDate();
+  }
+  var anno = prova && prova[1] ? +prova[1] : d.getFullYear();
+  periodi.push([pasqua(anno, -7), pasqua(anno, 1), "pasqua", "Buona Pasqua"]);
+  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
       befana = p[2] === "epifania";
       cuori = p[2] === "san-valentino";
+      coniglio = p[2] === "pasqua";
     }
   });
 
@@ -782,6 +800,172 @@
     });
     ridimensiona();
     for (var i = 0; i < 11; i++) palloni.push(pallone(H * (.05 + i / 11 * 1.1)));
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // Pasqua: un coniglio spunta da dietro il riquadro, saltella sul bordo e lascia uova colorate da cui nascono pulcini.
+  // Toccando il logo o scuotendo il telefono piovono uova che rimbalzano sul riquadro.
+  if (coniglio) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var riquadro = document.querySelector(".riquadro");
+    var W, H, uova = [], pioggia = [], farfalle = [], prato = [], corsa = null, prossima = 700, prima = 0;
+    var colori = [["#f28bb1", "#fff3b8"], ["#7cc6e8", "#ffffff"], ["#ffc94d", "#e8684a"], ["#a884dc", "#fff3b8"], ["#66c2a0", "#ffffff"]];
+    var petali = ["#f28bb1", "#ffc94d", "#a884dc", "#ffffff"];
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      prato = [];
+      for (var x = 0; x < W; x += 4) prato.push({ x: x, h: 9 + Math.random() * 13, f: Math.random() * 6.3,
+        fiore: Math.random() < .13 ? petali[Math.floor(Math.random() * petali.length)] : null, verde: Math.random() < .5 ? "#7dba63" : "#5fa34e" });
+    }
+    function tondo(colore, x, y, rx, ry, a) { c.fillStyle = colore; c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, a || 0, 0, 6.3); c.fill(); }
+    // uovo con la base in (0, 0), alto circa 18
+    var guscio = new Path2D("M0 0C-9 0 -8.500 -9 -5 -14.500C-2.500 -18.500 2.500 -18.500 5 -14.500C8.500 -9 9 0 0 0Z");
+    function disegnaUovo(col) {
+      c.save(); c.fillStyle = col[0]; c.fill(guscio); c.clip(guscio);
+      c.strokeStyle = col[1]; c.lineWidth = 2; c.lineJoin = "round";
+      c.stroke(new Path2D("M-9 -6L-6 -9L-3 -6L0 -9L3 -6L6 -9L9 -6"));
+      [-4, 0, 4].forEach(function (x) { tondo(col[1], x, -12.500, 1.1); tondo(col[1], x, -2.800, 1.1); });
+      c.restore();
+    }
+    function disegnaPulcino(col, t) {
+      tondo("#ffd23f", 0, -7, 7, 7); tondo("#ffd23f", 0, -15 + Math.sin(t / 260) * .7, 5.500);
+      var y = -15 + Math.sin(t / 260) * .7;
+      tondo("#3b2a1a", -2, y - .5, .9); tondo("#3b2a1a", 2, y - .5, .9);
+      c.fillStyle = "#f28a2e"; c.fill(new Path2D("M-1.600 " + (y + 1) + "L1.600 " + (y + 1) + "L0 " + (y + 3.500) + "Z"));
+      c.fillStyle = col[0];   // mezzo guscio sotto e un pezzetto in testa
+      c.fill(new Path2D("M-8 -7L-5 -4.500L-2.500 -7.500L0 -4.500L2.500 -7.500L5 -4.500L8 -7C8.500 -2 5 0 0 0C-5 0 -8.500 -2 -8 -7Z"));
+      c.fill(new Path2D("M-4.500 " + (y - 3.500) + "C-3 " + (y - 9) + " 3 " + (y - 9) + " 4.500 " + (y - 3.500) + "L2 " + (y - 5) + "L0 " + (y - 3) + "L-2 " + (y - 5) + "Z"));
+    }
+    // rivolto a destra, piedi in (0, 0)
+    function disegnaConiglio(x, y, verso, su, t) {
+      c.save(); c.translate(x, y); c.scale(verso, 1); c.rotate(-su * .16);
+      var orecchio = -.35 - su * .55 + Math.sin(t / 300) * .04;
+      tondo("#fffaf0", -13.500, -11, 4.500);
+      [[8, "#9a6d48"], [12, "#b98a62"]].forEach(function (o) {
+        c.save(); c.translate(o[0], -25); c.rotate(orecchio); tondo(o[1], 0, -8, 3.200, 9.500); tondo("#f3b9b5", .4, -7.500, 1.400, 6.500); c.restore();
+      });
+      tondo("#9a6d48", 7, -2.500 + su, 5, 2.500, su * .5);
+      tondo("#b98a62", -1, -11, 13.500, 10, -.12); tondo("#e9cfae", 4, -7, 7, 5);
+      tondo("#9a6d48", -6, -2.500 + su, 7.500, 3, su * .7); tondo("#a87850", -6, -8, 7, 6);
+      tondo("#b98a62", 12, -20, 8, 7.200); tondo("#e9cfae", 16, -17.500, 4, 3.200);
+      tondo("#2c1c10", 14, -21.500, 1.300); tondo("#fff", 14.500, -22, .45); tondo("#e07a86", 19.500, -19, 1.500, 1.200);
+      c.restore();
+    }
+    function disegnaFarfalla(f, t) {
+      var ala = .25 + .75 * Math.abs(Math.sin(t / 130 + f.f));
+      c.save(); c.translate(f.x, f.y); c.rotate(.35 * f.verso);
+      [-1, 1].forEach(function (l) { tondo(f.colore, l * 4.500 * ala, -2.500, 4.500 * ala, 5, l * .5); tondo(f.colore, l * 3.500 * ala, 4, 3.200 * ala, 3.600, -l * .4); });
+      c.strokeStyle = "#4a3560"; c.lineWidth = 1.500; c.lineCap = "round"; c.stroke(new Path2D("M0 -5L0 6"));
+      c.restore();
+    }
+    function passo(t) {
+      var ms = Math.min(50, t - (prima || t)), dt = ms / 16.7; prima = t;
+      var r = riquadro.getBoundingClientRect(), bordo = r.top + 1;
+      c.clearRect(0, 0, W, H);
+      // prato in fondo alla pagina: segue lo scorrimento
+      var terra = Math.max(document.documentElement.scrollHeight - scrollY, H);
+      if (terra < H + 40) prato.forEach(function (p) {
+        var piega = Math.sin(t / 1200 + p.f) * 2.500, alto = p.fiore ? p.h + 7 : p.h;
+        c.strokeStyle = p.verde; c.lineWidth = 3; c.lineCap = "round";
+        c.beginPath(); c.moveTo(p.x, terra + 2); c.quadraticCurveTo(p.x, terra - alto / 2, p.x + piega, terra - alto); c.stroke();
+        if (p.fiore) {
+          for (var k = 0; k < 5; k++) tondo(p.fiore, p.x + piega + Math.cos(k * 1.257) * 3, terra - alto + Math.sin(k * 1.257) * 3, 2.300);
+          tondo("#f2a531", p.x + piega, terra - alto, 1.800);
+        }
+      });
+
+      farfalle.forEach(function (f) {
+        f.x += f.verso * .55 * dt; f.y += Math.sin(t / 700 + f.f) * .5 * dt;
+        if (f.x < -20 || f.x > W + 20) { f.verso = -f.verso; f.y = H * (.06 + Math.random() * .3); }
+        disegnaFarfalla(f, t);
+      });
+
+      // coniglio, uova e pulcini stanno sul bordo del riquadro: sotto il bordo non si disegna nulla
+      c.save(); c.beginPath(); c.rect(0, 0, W, bordo); c.clip();
+      uova = uova.filter(function (u) {
+        u.eta += ms;
+        if (u.eta > 14500) return false;
+        c.save(); c.translate(r.left + u.x * r.width, bordo);
+        if (u.eta < 7500) {
+          var g = Math.min(1, u.eta / 250); c.scale(g, g);
+          if (u.eta > 5800) c.rotate(Math.sin(u.eta / 55) * .16);   // sta per schiudersi
+          disegnaUovo(u.colore);
+        } else {
+          c.translate(0, Math.max(0, u.eta - 13500) / 1000 * 26);
+          disegnaPulcino(u.colore, t + u.x * 900);
+        }
+        c.restore();
+        return true;
+      });
+      if (!corsa && t > prossima) {
+        var v = Math.random() < .5 ? 1 : -1;
+        corsa = { verso: v, x: v > 0 ? 34 : r.width - 34, fase: "su", tempo: 0, salti: 0 };
+      }
+      if (corsa) {
+        corsa.tempo += ms;
+        var giu = 0, su = 0, x = corsa.x;
+        if (corsa.fase === "su") {
+          // prima le orecchie, poi una pausa, poi esce del tutto
+          giu = corsa.tempo < 500 ? 46 - corsa.tempo / 500 * 22 : corsa.tempo < 1200 ? 24 : Math.max(0, 24 - (corsa.tempo - 1200) / 250 * 24);
+          if (corsa.tempo > 1600) { corsa.fase = "salta"; corsa.tempo = 0; }
+        } else if (corsa.fase === "salta") {
+          var p = Math.min(1, corsa.tempo / 420);
+          x += corsa.verso * 34 * p; su = Math.sin(p * Math.PI);
+          if (corsa.tempo > 640) {
+            corsa.x += corsa.verso * 34; corsa.tempo = 0; corsa.salti++; x = corsa.x; su = 0;
+            if (corsa.salti % 2 === 0) uova.push({ x: (corsa.x - corsa.verso * 24) / r.width, eta: 0, colore: colori[Math.floor(Math.random() * colori.length)] });
+            if (corsa.verso > 0 ? corsa.x > r.width - 60 : corsa.x < 60) corsa.fase = "giu";
+          }
+        } else {
+          giu = Math.max(0, corsa.tempo - 500) / 350 * 48;
+        }
+        disegnaConiglio(r.left + x, bordo + giu - su * 13, corsa.verso, su, t);
+        if (giu > 50) { corsa = null; prossima = t + 6000 + Math.random() * 4000; }
+      }
+      c.restore();
+
+      pioggia = pioggia.filter(function (u) {
+        var sopra = u.y <= bordo;
+        u.vy += .16 * dt; u.x += u.vx * dt; u.y += u.vy * dt; u.a += u.va * dt;
+        if (sopra && u.y > bordo && u.rimbalzi < 2 && u.x > r.left + 8 && u.x < r.right - 8) {
+          u.y = bordo; u.vy *= -.45; u.vx += (Math.random() - .5) * 1.500; u.va = (Math.random() - .5) * .2; u.rimbalzi++;
+        }
+        c.save(); c.translate(u.x, u.y - 9); c.rotate(u.a); c.translate(0, 9); disegnaUovo(u.colore); c.restore();
+        return u.y < H + 30;
+      });
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function piovono() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      for (var i = 0; i < 20; i++) pioggia.push({ x: Math.random() * W, y: -10 - Math.random() * H * .4, vx: (Math.random() - .5) * .6, vy: 1,
+        a: Math.random() * 6.3, va: (Math.random() - .5) * .12, rimbalzi: 0, colore: colori[i % colori.length] });
+    }
+    var tasto = document.getElementById("logo"), prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) piovono();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    tasto.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      piovono();
+    });
+    ridimensiona();
+    ["#f28bb1", "#7cc6e8", "#ffb52e"].forEach(function (col, i) {
+      farfalle.push({ x: W * (.1 + i * .38), y: H * (.08 + i * .1), f: i * 2.1, verso: i % 2 ? -1 : 1, colore: col });
+    });
     addEventListener("resize", ridimensiona);
     requestAnimationFrame(passo);
   })();
