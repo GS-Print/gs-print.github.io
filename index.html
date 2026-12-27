@@ -840,191 +840,34 @@
       [-4, 0, 4].forEach(function (x) { tondo(col[1], x, -12.500, 1.1); tondo(col[1], x, -2.800, 1.1); });
       c.restore();
     }
-    function misto(a, b, k) { return a + (b - a) * k; }
-    function dolce(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
-    // valori intermedi tra fotogrammi chiave: ogni riga è [istante 0-1, valori...]
-    function posa(chiavi, p) {
-      for (var i = 1; i < chiavi.length - 1 && p > chiavi[i][0]; i++);
-      var a = chiavi[i - 1], b = chiavi[i], k = dolce((p - a[0]) / (b[0] - a[0]));
-      return a.map(function (v, n) { return misto(v, b[n], k); });
+    function disegnaPulcino(col, t) {
+      tondo("#ffd23f", 0, -7, 7, 7); tondo("#ffd23f", 0, -15 + Math.sin(t / 260) * .7, 5.500);
+      var y = -15 + Math.sin(t / 260) * .7;
+      tondo("#3b2a1a", -2, y - .5, .9); tondo("#3b2a1a", 2, y - .5, .9);
+      c.fillStyle = "#f28a2e"; c.fill(new Path2D("M-1.600 " + (y + 1) + "L1.600 " + (y + 1) + "L0 " + (y + 3.500) + "Z"));
+      c.fillStyle = col[0];   // mezzo guscio sotto e un pezzetto in testa
+      c.fill(new Path2D("M-8 -7L-5 -4.500L-2.500 -7.500L0 -4.500L2.500 -7.500L5 -4.500L8 -7C8.500 -2 5 0 0 0C-5 0 -8.500 -2 -8 -7Z"));
+      c.fill(new Path2D("M-4.500 " + (y - 3.500) + "C-3 " + (y - 9) + " 3 " + (y - 9) + " 4.500 " + (y - 3.500) + "L2 " + (y - 5) + "L0 " + (y - 3) + "L-2 " + (y - 5) + "Z"));
     }
-    var coscia = c.createLinearGradient(-2, -7, 3, 7);
-    [[0, "#a87a51"], [.6, "#bf9269"], [1, "#dcbb93"]].forEach(function (s) { coscia.addColorStop(s[0], s[1]); });
-    var pelo = c.createLinearGradient(0, -25, 0, 0), peloTesta = c.createLinearGradient(0, -7, 0, 7), piume = c.createRadialGradient(-1, -10, 1, 0, -7, 9);
-    [[0, "#87603e"], [.45, "#b4875e"], [.8, "#d6b48b"], [1, "#efdcbf"]].forEach(function (s) { pelo.addColorStop(s[0], s[1]); });
-    [[0, "#94693f"], [.6, "#bd9067"], [1, "#e8cfab"]].forEach(function (s) { peloTesta.addColorStop(s[0], s[1]); });
-    [[0, "#fff0a0"], [.55, "#ffd84d"], [1, "#eeb02c"]].forEach(function (s) { piume.addColorStop(s[0], s[1]); });
-
-    // Pulcino rivolto a destra, zampe in (0, 0). passo: fase della camminata; becca, ali: 0-1; zampe: false se è ancora nel guscio
-    function disegnaPulcino(o) {
-      c.save(); c.lineCap = "round"; c.lineJoin = "round";
-      if (o.zampe) [0, Math.PI].forEach(function (f, n) {
-        var px = o.cammina ? Math.cos(o.passo + f) * 2.600 : 0, su = o.cammina ? Math.max(0, Math.sin(o.passo + f)) * 1.800 : 0, x0 = n ? 1.200 : -.8;
-        c.strokeStyle = n ? "#e8872b" : "#c96f1f"; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(x0, -4); c.lineTo(x0 + px * .4 - .5, -2 - su * .6); c.lineTo(x0 + px, -.3 - su);
-        c.lineTo(x0 + px + 2.200, -.2 - su * .7); c.moveTo(x0 + px, -.3 - su); c.lineTo(x0 + px + 1.600, -.9 - su); c.stroke();
+    // rivolto a destra, piedi in (0, 0)
+    function disegnaConiglio(x, y, verso, su, t) {
+      c.save(); c.translate(x, y); c.scale(verso, 1); c.rotate(-su * .16);
+      var orecchio = -.35 - su * .55 + Math.sin(t / 300) * .04;
+      tondo("#fffaf0", -13.500, -11, 4.500);
+      [[8, "#9a6d48"], [12, "#b98a62"]].forEach(function (o) {
+        c.save(); c.translate(o[0], -25); c.rotate(orecchio); tondo(o[1], 0, -8, 3.200, 9.500); tondo("#f3b9b5", .4, -7.500, 1.400, 6.500); c.restore();
       });
-      c.translate(0, -1.500 - (o.cammina ? Math.abs(Math.sin(o.passo)) * .6 : 0));
-      c.rotate((o.cammina ? Math.sin(o.passo) * .06 : 0) + o.becca * .5);
-      // piumino irregolare intorno al corpo
-      c.strokeStyle = "#f6c94e"; c.lineWidth = .65;
-      c.beginPath();
-      for (var i = 0; i < 46; i++) {
-        var a = i / 46 * 6.283, l = .35 + (i * 7 % 5) * .17;
-        c.moveTo(Math.cos(a) * 5.600, -7 + Math.sin(a) * 4.900); c.lineTo(Math.cos(a - .12) * (5.900 + l), -7 + Math.sin(a - .12) * (5.200 + l));
-      }
-      c.stroke();
-      c.fillStyle = piume; c.fill(new Path2D("M-8.500 -10C-6 -10.500 -5 -13 -1 -13C4 -13 6.800 -10.500 6.500 -6.500C6.200 -3 3 -1.600 0 -1.600C-4.500 -1.600 -6 -4.500 -8.500 -10Z"));
-      // testa: gira sul collo
-      c.save(); c.translate(2.200, -10); c.rotate(o.becca * 1.150 + (o.testa || 0)); c.translate(1.200 + (o.spinta || 0), -4.200);
-      c.strokeStyle = "#f6c94e"; c.lineWidth = .55; c.beginPath();
-      for (i = 0; i < 28; i++) { a = 1.800 + i / 28 * 4.200; c.moveTo(Math.cos(a) * 4, Math.sin(a) * 4); c.lineTo(Math.cos(a - .1) * (4.900 + i * 5 % 4 * .22), Math.sin(a - .1) * (4.700 + i * 5 % 4 * .22)); }
-      c.stroke();
-      tondo("#ffdb57", 0, 0, 4.600, 4.400); tondo("#ffeb9a", -.8, -1.500, 2.600, 1.900);
-      var apre = (o.pigola || 0) * .45;
-      c.fillStyle = "#e07b1f"; c.save(); c.translate(4, .5); c.rotate(apre); c.fill(new Path2D("M0 -.4L3 .3L0 1.300Z")); c.restore();
-      c.fillStyle = "#f59a37"; c.save(); c.translate(4, .3); c.rotate(-apre); c.fill(new Path2D("M-.2 -1.500Q2 -1.300 3.400 .2L0 .5Z")); c.restore();
-      if (o.occhio) { c.strokeStyle = "#5a3d14"; c.lineWidth = .7; c.stroke(new Path2D("M.9 -.7Q1.800 0 2.700 -.7")); }
-      else { tondo("#24160a", 1.800, -.7, 1.050, 1.150); tondo("#fff", 2.150, -1.100, .38); }
-      tondo("rgba(240,140,70,.35)", 1.300, 1.700, 1.200, .8);
-      c.restore();
-      // ala, si apre dalla spalla
-      c.save(); c.translate(1, -9); c.rotate(-(o.ali || 0) * 1.900);
-      c.fillStyle = "#f2bb3c"; c.fill(new Path2D("M.8 -1C-1.500 -2 -5 -1 -7.500 2.200C-5.500 2.400 -5 3 -3.800 3.200C-2 4 1.500 3.500 .8 -1Z"));
-      c.strokeStyle = "rgba(190,125,25,.55)"; c.lineWidth = .5; c.stroke(new Path2D("M-5.800 1.900Q-3.500 1.200 -1.500 1.400M-4 2.900Q-2.500 2.200 -.6 2.500"));
-      c.restore(); c.restore();
-    }
-    // le due metà del guscio e la crepa che le divide
-    var bordoGuscio = "L-5.200 -7L-3 -10L-.8 -7.200L1.500 -10L3.800 -7.200L7.600 -9";
-    var sotto = new Path2D("M-7.600 -9" + bordoGuscio + "C8 -3 5 0 0 0C-5 0 -8 -3 -7.600 -9Z");
-    var sopra = new Path2D("M-7.600 -9" + bordoGuscio + "C7 -13 3.500 -17.500 0 -17.500C-3.500 -17.500 -7 -13 -7.600 -9Z");
-    var crepa = new Path2D("M-7.600 -9" + bordoGuscio);
-    function disegnaMezzo(col, forma) {
-      c.save(); c.clip(forma); disegnaUovo(col); c.restore();
-      c.strokeStyle = "rgba(90,60,15,.45)"; c.lineWidth = .5; c.stroke(forma);
-    }
-    // Un uovo dalla deposizione alla schiusa: colpetti, crepa, cappuccio che cade, pulcino che esce e se ne va
-    function disegnaNascita(u) {
-      var e = u.eta, fine = dolce((e - 15200) / 700);
-      if (e < 7200) {
-        var nasce = dolce(e / 420), colpo = e > 3800 && (e - 3800) % 850 < 330 ? Math.sin((e - 3800) % 850 / 330 * Math.PI) : 0;
-        c.save(); c.translate(-u.verso * (1 - nasce) * -9, 0); c.scale(.55 + .45 * nasce, .55 + .45 * nasce);
-        c.rotate(-u.verso * (1 - nasce) * .5 + (e < 1100 ? Math.sin(e / 90) * .12 * (1 - e / 1100) : 0) + Math.sin(e / 38) * .1 * colpo);
-        disegnaUovo(u.colore);
-        if (e > 4600) { c.strokeStyle = "#5b3d12"; c.lineWidth = .9; c.lineJoin = "round"; c.setLineDash([dolce((e - 4600) / 2300) * 25, 99]); c.stroke(crepa); c.setLineDash([]); }
-        c.restore();
-        return;
-      }
-      var q = Math.max(0, e - 7700) / 520, esce = dolce((e - 9700) / 420), x = 0, su = 0;
-      var o = { zampe: e > 9700, cammina: false, passo: 0, becca: 0, testa: 0, spinta: 0, ali: 0, pigola: 0, occhio: (e + u.seme) % 2300 < 130 };
-      // cappuccio spinto in su dalla testa, poi cade di lato e resta lì
-      var alza = dolce((e - 7200) / 500);
-      function cappuccio() {
-        c.save(); c.globalAlpha = 1 - fine;
-        if (q <= 0) { c.translate(0, -alza * 5); c.rotate(-u.verso * alza * .22); }
-        else { var k = Math.min(1, q); c.translate(-u.verso * k * 15, -5 - Math.sin(k * Math.PI) * 5 + k * k * 4.500); c.translate(0, -9); c.rotate(-u.verso * misto(.22, 2.850, k)); c.translate(0, 9); c.translate(0, k * -1.500); }
-        disegnaMezzo(u.colore, sopra); c.restore();
-      }
-      if (q > 0) cappuccio();
-      if (e < 9700) {
-        su = misto(-7, 1.500, dolce((e - 7200) / 1300));
-        o.testa = e > 8300 ? [-.25, .1, -.1, .2][Math.floor(e / 420) % 4] : .1;
-        o.pigola = e > 8400 && e < 9400 ? Math.max(0, Math.sin(e / 70)) : 0;
-        if (e > 8900 && e < 9350) x = Math.sin(e / 22) * .7;   // si scrolla
-        if (e > 8900) o.ali = Math.max(0, Math.sin(e / 60)) * .35;
-      } else {
-        x = u.verso * esce * 13; su = 1.500 * (1 - esce) + Math.sin(esce * Math.PI) * 8; o.ali = Math.sin(esce * Math.PI) * (.6 + .4 * Math.sin(e / 28));
-        // fuori dal guscio: passetti, beccate, sguardi a scatti, una sgranchita d'ali
-        var g = e - 10120;
-        [[300, 1000], [2300, 800], [4100, 700]].forEach(function (w) {
-          var k = Math.max(0, Math.min(1, (g - w[0]) / w[1])); x += u.verso * k * w[1] / 1000 * 11;
-          if (k > 0 && k < 1) { o.cammina = true; o.passo = (g - w[0]) / 62; o.spinta = Math.sin(o.passo * 2) * .8; }
-        });
-        if (!o.cammina && g > 0) o.testa = [-.2, .15, -.05, .25, -.3][Math.floor((g + u.seme) / 380) % 5];
-        if (g > 1450 && g < 2150) { o.becca = Math.pow(Math.abs(Math.sin((g - 1450) / 350 * Math.PI)), .7); o.testa = 0; }
-        if (g > 3250 && g < 3900) { o.ali = .35 + .4 * Math.sin(g / 30); o.pigola = Math.max(0, Math.sin(g / 80)); }
-        su -= fine > 0 ? fine * 34 - Math.sin(Math.min(1, fine * 1.600) * Math.PI) * 9 : 0;
-      }
-      if (e < 9700) {
-        // ancora nel guscio: non deve sporgere dai lati finché il cappuccio non è caduto
-        var g0 = misto(.76, 1, dolce((e - 7700) / 900)), lato = e < 7750 ? 6.500 : 30;
-        c.save(); c.beginPath(); c.rect(-lato, -60, lato * 2, 57.500); c.clip(); c.translate(x, -su); c.scale(u.verso * g0, g0); disegnaPulcino(o); c.restore();
-      }
-      c.save(); c.globalAlpha = 1 - fine; disegnaMezzo(u.colore, sotto); c.restore();
-      if (q <= 0) cappuccio();
-      if (e >= 9700) { c.save(); c.translate(x, -su); c.scale(u.verso, 1); disegnaPulcino(o); c.restore(); }
-    }
-
-    // Coniglio rivolto a destra, piedi in (0, 0).
-    // o: lungo (-1 raccolto, 1 disteso), inclina, dietro (-1 zampe tese indietro, 1 portate avanti), davanti (angolo), orecchie, ritto (0-1), testa, occhio, naso, pulisce
-    function disegnaConiglio(x, y, verso, o) {
-      c.save(); c.translate(x, y); c.scale(verso * 1.120, 1.120); c.lineCap = "round"; c.lineJoin = "round";
-      var ax = -8 - 3 * o.lungo, sx = 6 + 3.500 * o.lungo, gobba = -2.500 * o.lungo;
-      c.translate(0, -8); c.rotate(o.inclina); c.translate(0, 8);
-      function zampaDietro(dx, colore) {
-        var d = o.dietro, k = Math.abs(d), px = d < 0 ? misto(ax + 2.500, ax - 10, k) : misto(ax + 2.500, ax + 9, k), py = d < 0 ? misto(-1.500, -2.500, k) : misto(-1.500, -2, k), a = d < 0 ? k * 2.700 : -k * .3;
-        c.strokeStyle = colore; c.lineWidth = 4; c.beginPath(); c.moveTo(ax + 1 + dx, -7); c.lineTo(px + dx - Math.cos(a) * 3, py - Math.sin(a) * 3); c.stroke();
-        c.save(); c.translate(px + dx, py); c.rotate(a); c.fillStyle = colore; c.fill(new Path2D("M-6 -1.500C-3 -2.300 3 -2 6 -.8C7 .2 6.500 1.500 5 1.500L-5 1.500C-7 1.500 -7 -1 -6 -1.500Z")); c.restore();
-      }
-      function zampaDavanti(dx, colore, fase) {
-        var a = o.davanti + fase, gx = sx + dx, gy = -8.500, l = 4.200;
-        var hx = gx + Math.sin(a * .7) * l, hy = gy + Math.cos(a * .7) * l, fx = hx + Math.sin(a * 1.150) * 4, fy = hy + Math.cos(a * 1.150) * 4;
-        c.strokeStyle = colore; c.lineWidth = 3.400; c.beginPath(); c.moveTo(gx, gy); c.lineTo(hx, hy); c.stroke();
-        c.lineWidth = 2.700; c.beginPath(); c.moveTo(hx, hy); c.lineTo(fx, fy); c.stroke(); tondo(colore, fx + .7, fy, 2, 1.450, -a * .8);
-      }
-      zampaDietro(2.500, "#86603f");
-      c.save(); c.translate(ax, -6); c.rotate(-o.ritto * .95); c.translate(-ax, 6);   // in piedi: il busto ruota sulle anche
-      zampaDavanti(-1.800, "#8f6845", o.pulisce ? .25 : -.12);
-      // coda a batuffolo
-      [[-8.500, -10, 3.400], [-10.300, -11.500, 2.600], [-9.800, -8.800, 2.400], [-8.300, -12.300, 2.300]].forEach(function (b) { tondo("#fff8ea", ax + b[0], b[1], b[2]); });
-      c.fillStyle = pelo; c.beginPath(); c.moveTo(ax - 7.500, -6);
-      c.bezierCurveTo(ax - 10, -17, ax - 1, -21.500 + gobba * 1.200, (ax + sx) / 2, -20.500 + gobba);
-      c.bezierCurveTo(sx - 1, -19.500 + gobba * .4, sx + 5.500, -21, sx + 6, -14); c.bezierCurveTo(sx + 6, -8, sx + 1, -5, sx - 3, -4.500);
-      c.bezierCurveTo((ax + sx) / 2, -3, ax, -1.500, ax - 7.500, -6); c.fill();
-      tondo("rgba(250,236,212,.75)", sx + 2.600, -12, 2.200, 4.300, -.2);
-      // ciuffetti di pelo sul dorso e sul fianco
-      c.strokeStyle = "rgba(95,64,38,.4)"; c.lineWidth = .55; c.beginPath();
-      for (var i = 0; i < 11; i++) { var hx = misto(ax - 3, sx + 2, i / 10), hy = -15.500 + (i * 5 % 4) * 1.900; c.moveTo(hx, hy); c.lineTo(hx - 2.200, hy + .7); }
-      c.stroke();
-      if (!o.pulisce) zampaDavanti(.8, "#b98c64", 0);
-      // testa: segue il collo, resta dritta quando il corpo si inclina
-      c.save(); c.translate(sx + 5.500, -20 + gobba * .3); c.rotate(o.testa + o.ritto * .8 - o.inclina * .6);
-      function orecchio(dx, a, colore) {
-        c.save(); c.translate(dx, -4.500); c.rotate(a);
-        c.fillStyle = colore; c.fill(new Path2D("M-1.800 1C-4.200 -5 -4 -13 -.4 -17.500C3 -13.500 3.800 -5 1.900 1Z"));
-        c.fillStyle = "#e9a9a0"; c.fill(new Path2D("M-.7 -.5C-2.200 -5.500 -2 -11.500 -.1 -15C1.900 -11.500 2.200 -5.500 1.100 -.5Z")); c.restore();
-      }
-      orecchio(-.8, o.orecchie + .2, "#87603e");
-      c.fillStyle = peloTesta; c.fill(new Path2D("M-7 .5C-7.300 -4 -3.500 -7 .5 -6.800C4 -6.500 6.500 -4 9 -.8C10.600 1.200 10 3.800 7.500 4.600C4 6 -1 6.800 -4 5C-6 3.800 -6.900 2.500 -7 .5Z"));
-      tondo("rgba(255,244,224,.8)", 6.500, 2.800, 3, 1.900, .15); tondo("rgba(255,240,215,.35)", -1, 2.500, 3.600, 2.700);
-      orecchio(-3, o.orecchie - .1 + (o.scatto || 0), "#a97d55");
-      tondo("rgba(250,232,205,.7)", 2.300, -1.600, 2.500, 2.300);
-      if (o.occhio) { c.strokeStyle = "#4a2f1a"; c.lineWidth = .8; c.stroke(new Path2D("M.7 -1.400Q2.300 -.2 3.900 -1.400")); }
-      else { tondo("#21130a", 2.300, -1.600, 1.700, 1.800); tondo("#fff", 2.900, -2.300, .55); tondo("rgba(255,255,255,.35)", 1.700, -.8, .4); }
-      var n = o.naso * .45; tondo("#d9808a", 9.300, .1 - n, 1.050, .8, .5);
-      c.strokeStyle = "rgba(90,55,35,.7)"; c.lineWidth = .5; c.stroke(new Path2D("M9.100 .9Q8.800 2.200 7.300 2.500"));
-      c.strokeStyle = "rgba(255,250,240,.75)"; c.lineWidth = .35;
-      [-.25, .05, .35].forEach(function (a) { c.beginPath(); c.moveTo(7, 1.600 - n * .5); c.lineTo(7 - Math.cos(a) * 6.500, 1.600 + Math.sin(a) * 7 + 1 - n); c.stroke(); });
-      c.restore();
+      tondo("#9a6d48", 7, -2.500 + su, 5, 2.500, su * .5);
+      tondo("#b98a62", -1, -11, 13.500, 10, -.12); tondo("#e9cfae", 4, -7, 7, 5);
+      tondo("#9a6d48", -6, -2.500 + su, 7.500, 3, su * .7); tondo("#a87850", -6, -8, 7, 6);
+      tondo("#b98a62", 12, -20, 8, 7.200); tondo("#e9cfae", 16, -17.500, 4, 3.200);
+      tondo("#2c1c10", 14, -21.500, 1.300); tondo("#fff", 14.500, -22, .45); tondo("#e07a86", 19.500, -19, 1.500, 1.200);
       // fiocco dorato al collo
-      c.save(); c.translate(sx + 4.500, -14.500); c.rotate(o.ritto * .8); c.scale(.85, .85); c.fillStyle = oro; c.strokeStyle = "#a87420"; c.lineWidth = .6;
-      var fiocco = new Path2D("M0 0L-6.500 -4.500L-6.500 3.500ZM0 0L6.500 -3L6 4.500ZM0 0L-3.500 8L-.5 7ZM0 0L3 8.500L4.800 6Z"); c.fill(fiocco); c.stroke(fiocco); tondo("#f0cd6c", 0, 0, 1.900); c.restore();
-      if (o.pulisce) zampaDavanti(1.500, "#c79a70", .35);   // la zampa passa davanti al muso
-      c.restore();
-      // coscia e piede vicini, davanti al corpo
-      zampaDietro(0, "#a97d55");
-      c.save(); c.translate(ax + .5, -8.500); c.rotate(o.dietro * -.35); tondo(coscia, 0, 0, 7.300, 6.800); c.strokeStyle = "rgba(95,64,38,.35)"; c.lineWidth = .7; c.beginPath(); c.arc(0, 0, 6.600, -1.300, 1.100); c.stroke(); c.restore();
+      c.translate(7, -12); c.fillStyle = oro; c.strokeStyle = "#a87420"; c.lineWidth = .6;
+      var fiocco = new Path2D("M0 0L-6.500 -4.500L-6.500 3.500ZM0 0L6.500 -3L6 4.500ZM0 0L-3.500 8L-.5 7ZM0 0L3 8.500L4.800 6Z"); c.fill(fiocco); c.stroke(fiocco);
+      tondo("#f0cd6c", 0, 0, 1.900);
       c.restore();
     }
-    // Il salto: si raccoglie, spinge con le zampe dietro, vola disteso, atterra sulle zampe davanti e riporta sotto quelle dietro
-    //           istante  alto  lungo inclina dietro davanti orecchie avanza
-    var salto = [[0,      0,    0,    0,      0,     0,      -.4,     0],
-                 [.16,    0,   -.9,   .06,    0,     .1,     -.55,    .02],
-                 [.34,    5,    1,   -.3,    -1,     .7,     -1,      .25],
-                 [.52,    13,   1,   -.04,   -.9,    1.100,  -1.250,  .55],
-                 [.68,    3,    .45,  .26,   -.1,    .15,    -.8,     .82],
-                 [.82,    0,   -.8,   .08,    .75,  -.25,    -.45,    .97],
-                 [1,      0,    0,    0,      0,     0,      -.4,     1]];
     function disegnaFarfalla(f, t) {
       var ala = .25 + .75 * Math.abs(Math.sin(t / 130 + f.f));
       c.save(); c.translate(f.x, f.y); c.rotate(.35 * f.verso);
@@ -1066,57 +909,43 @@
       c.save(); c.beginPath(); c.rect(0, 0, W, bordo); c.clip();
       uova = uova.filter(function (u) {
         u.eta += ms;
-        if (u.eta > 15900) return false;
-        c.save(); c.translate(r.left + u.x * r.width, bordo); c.scale(1.150, 1.150); disegnaNascita(u); c.restore();
+        if (u.eta > 14500) return false;
+        c.save(); c.translate(r.left + u.x * r.width, bordo);
+        if (u.eta < 7500) {
+          var g = Math.min(1, u.eta / 250); c.scale(g, g);
+          if (u.eta > 5800) c.rotate(Math.sin(u.eta / 55) * .16);   // sta per schiudersi
+          disegnaUovo(u.colore);
+        } else {
+          c.translate(0, Math.max(0, u.eta - 13500) / 1000 * 26);
+          disegnaPulcino(u.colore, t + u.x * 900);
+        }
+        c.restore();
         return true;
       });
       if (!corsa && t > prossima) {
         var v = Math.random() < .5 ? 1 : -1;
-        corsa = { verso: v, x: v > 0 ? 36 : r.width - 36, fase: "spunta", tempo: 0, salti: 0, durata: 2300 };
+        corsa = { verso: v, x: v > 0 ? 34 : r.width - 34, fase: "su", tempo: 0, salti: 0 };
       }
       if (corsa) {
         corsa.tempo += ms;
-        var k = corsa.tempo / corsa.durata, m = corsa.tempo, x = corsa.x, alto = 0;
-        // a riposo: respira, il naso vibra, le palpebre battono, un orecchio scatta ogni tanto
-        var o = { lungo: Math.sin(t / 420) * .05, inclina: 0, dietro: 0, davanti: 0, orecchie: -.4 + Math.sin(t / 900) * .05, ritto: 0, testa: 0, pulisce: false,
-                  occhio: t % 2900 < 130, naso: Math.sin(t / 45) * (Math.sin(t / 600) > -.3 ? 1 : 0), scatto: t % 2100 < 180 ? Math.sin(t % 2100 / 180 * Math.PI) * .4 : 0 };
-        var entra = dolce(k / .16) * (1 - dolce((k - .84) / .16));   // per entrare e uscire da ogni posa
-        if (corsa.fase === "spunta") {
-          // prima le orecchie, poi gli occhi che si guardano intorno, infine salta su
-          alto = m < 1850 ? -47 + dolce(m / 450) * 17 + dolce((m - 750) / 350) * 13 : misto(-17, 0, dolce((m - 1850) / 380)) + Math.sin(dolce((m - 1850) / 380) * Math.PI) * 9;
-          o.testa = m > 1050 && m < 1850 ? Math.sin((m - 1050) / 800 * 6.283) * .16 : 0;
-          if (m > 1850) { o.dietro = Math.sin(dolce((m - 1850) / 420) * Math.PI) * .7; o.davanti = Math.sin(dolce((m - 1850) / 420) * Math.PI) * .7; }
-        } else if (corsa.fase === "salta" || corsa.fase === "via") {
-          var s = posa(salto, Math.min(1, k));
-          alto = s[1]; o.lungo = s[2]; o.inclina = s[3]; o.dietro = s[4]; o.davanti = s[5]; o.orecchie = s[6]; o.scatto = 0; x += corsa.verso * 34 * s[7];
-          if (corsa.fase === "via" && k > .4) { alto -= Math.pow((k - .4) / .6, 2) * 62; o.inclina += (k - .4) * .7; }
-        } else if (corsa.fase === "uovo") {
-          o.lungo = -.7 * entra; o.orecchie -= .25 * entra; o.testa = .12 * entra;
-          if (k > .25 && k < .7) { x += Math.sin(m / 32) * .7; o.dietro = Math.sin(m / 32) * .05; }
-          if (k > .62 && !corsa.fatto) {
-            corsa.fatto = true;
-            uova.push({ x: (corsa.x - corsa.verso * 21) / r.width, verso: corsa.verso, eta: 0, seme: Math.random() * 2000, colore: colori[Math.floor(Math.random() * colori.length)] });
+        var giu = 0, su = 0, x = corsa.x;
+        if (corsa.fase === "su") {
+          // prima le orecchie, poi una pausa, poi esce del tutto
+          giu = corsa.tempo < 500 ? 46 - corsa.tempo / 500 * 22 : corsa.tempo < 1200 ? 24 : Math.max(0, 24 - (corsa.tempo - 1200) / 250 * 24);
+          if (corsa.tempo > 1600) { corsa.fase = "salta"; corsa.tempo = 0; }
+        } else if (corsa.fase === "salta") {
+          var p = Math.min(1, corsa.tempo / 420);
+          x += corsa.verso * 34 * p; su = Math.sin(p * Math.PI);
+          if (corsa.tempo > 640) {
+            corsa.x += corsa.verso * 34; corsa.tempo = 0; corsa.salti++; x = corsa.x; su = 0;
+            if (corsa.salti % 2 === 0) uova.push({ x: (corsa.x - corsa.verso * 24) / r.width, eta: 0, colore: colori[Math.floor(Math.random() * colori.length)] });
+            if (corsa.verso > 0 ? corsa.x > r.width - 60 : corsa.x < 60) corsa.fase = "giu";
           }
-        } else if (corsa.fase === "annusa") {
-          o.testa = .5 * entra; o.lungo = .25 * entra; o.davanti = .15 * entra; o.naso = Math.sin(t / 26); o.testa += Math.sin(m / 170) * .06 * entra; o.orecchie += .1 * entra;
-        } else if (corsa.fase === "guarda") {
-          o.ritto = entra; o.davanti = .5 * entra; o.orecchie += .3 * entra; o.testa = Math.sin(m / 330) * .14 * entra;
-        } else if (corsa.fase === "pulisce") {
-          o.ritto = entra * .8; o.pulisce = true; o.davanti = misto(0, 2.150 + Math.sin(m / 75) * .28, entra); o.testa = (.28 + Math.sin(m / 75) * .1) * entra; o.occhio = entra > .8; o.scatto = 0;
+        } else {
+          giu = Math.max(0, corsa.tempo - 500) / 350 * 48;
         }
-        disegnaConiglio(r.left + x, bordo - alto, corsa.verso, o);
-        if (k >= 1) {
-          if (corsa.fase === "via") { corsa = null; prossima = t + 6000 + Math.random() * 4000; }
-          else {
-            var appena = corsa.fase;
-            if (appena === "salta") { corsa.x += corsa.verso * 34; corsa.salti++; }
-            var ultimo = corsa.verso > 0 ? corsa.x > r.width - 62 : corsa.x < 62;
-            corsa.tempo = 0; corsa.fatto = false;
-            if (appena === "salta" && corsa.salti % 2 === 0) { corsa.fase = "uovo"; corsa.durata = 1150; }
-            else if (appena === "uovo" || appena === "spunta") { corsa.fase = ["annusa", "guarda", "pulisce"][Math.floor(Math.random() * 3)]; corsa.durata = corsa.fase === "annusa" ? 1300 : 1900; }
-            else { corsa.fase = ultimo ? "via" : "salta"; corsa.durata = corsa.fase === "via" ? 700 : 560; }
-          }
-        }
+        disegnaConiglio(r.left + x, bordo + giu - su * 13, corsa.verso, su, t);
+        if (giu > 50) { corsa = null; prossima = t + 6000 + Math.random() * 4000; }
       }
       c.restore();
 
