@@ -22,6 +22,10 @@
     --bg1: #43307a; --bg2: #140c2b; --testo: #f8eedd; --tenue: #c9bbe3;
     --logo: #ffb067; --cta: #ffb067; --cta-testo: #2a1546; --bordo: rgba(255,176,103,.45);
   }
+  body.san-valentino {
+    --bg1: #fff3ef; --bg2: #f8c3c9; --testo: #56102a; --tenue: #7d2f49;
+    --logo: #c01742; --cta: #c01742; --cta-testo: #fff6f3; --bordo: rgba(192,23,66,.4);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -66,8 +70,11 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* Epifania: la Befana e le caramelle passano davanti al logo ma dietro ai testi e ai pulsanti */
-  body.epifania main > :not(.marchio) { position: relative; z-index: 1; }
+  /* Epifania e San Valentino: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio) { position: relative; z-index: 1; }
+  body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
+  body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
+  body.san-valentino main > a { background: rgba(255,250,248,.6); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
@@ -151,19 +158,21 @@
     [1208, 1226, "natale", "Buon Natale"],
     [1227, 1231, "anno-nuovo", "Felice anno nuovo"],
     [101, 104, "anno-nuovo", "Felice anno nuovo"],
-    [105, 106, "epifania", "Buona Epifania"]
+    [105, 106, "epifania", "Buona Epifania"],
+    [208, 214, "san-valentino", "Buon San Valentino"]
   ];
   var d = new Date(), prova = /^(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
   var oggi = prova ? +(prova[1] + prova[2]) : (d.getMonth() + 1) * 100 + d.getDate();
-  var nevica = false, fuochi = false, befana = false;
+  var nevica = false, fuochi = false, befana = false, cuori = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
       befana = p[2] === "epifania";
+      cuori = p[2] === "san-valentino";
     }
   });
 
@@ -662,6 +671,117 @@
       manciata();
     });
     ridimensiona();
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // San Valentino: palloncini a cuore che salgono; ogni tanto una freccia ne fa scoppiare uno in tanti cuoricini.
+  // Toccando il logo o scuotendo il telefono scoppiano tutti insieme e ne sale un nuovo mazzo.
+  if (cuori) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var W, H, palloni = [], pezzi = [], freccia = null, prossima = 2200, prima = 0;
+    var colori = ["#ec4a70", "#ff7f97", "#ffa3b1", "#f66d88"];
+    var cuore = new Path2D("M0 10C-15 -1 -11 -12 -5 -12C-2 -12 0 -9.500 0 -7.500C0 -9.500 2 -12 5 -12C11 -12 15 -1 0 10Z");
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function pallone(y) {
+      var g = 1.1 + Math.random() * .9;
+      return { x: W * (.06 + Math.random() * .88), y: y, g: g, v: .35 + g * .22, f: Math.random() * 6.3,
+               colore: colori[Math.floor(Math.random() * colori.length)] };
+    }
+    function disegnaPallone(p, t) {
+      c.save(); c.translate(p.x, p.y); c.rotate(Math.sin(t / 1100 + p.f) * .12); c.scale(p.g, p.g);
+      c.strokeStyle = "rgba(125,47,73,.55)"; c.lineWidth = .8;
+      var o = Math.sin(t / 500 + p.f) * 3;
+      c.beginPath(); c.moveTo(0, 11); c.bezierCurveTo(o, 19, -o, 26, o * .6, 36); c.stroke();
+      c.fillStyle = p.colore; c.fill(cuore); c.fill(new Path2D("M0 9L-2.500 13L2.500 13Z"));
+      c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = .9; c.stroke(cuore);
+      c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.6; c.lineCap = "round";
+      c.stroke(new Path2D("M-7.500 -4.500C-7.500 -7 -6.500 -8.500 -4.800 -9"));
+      c.restore();
+    }
+    function scoppia(p) {
+      for (var i = 0; i < 12; i++) {
+        var a = i / 12 * 6.283 + Math.random() * .4, v = 1.2 + Math.random() * 2;
+        pezzi.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .8, g: .28 + Math.random() * .32,
+                     a: Math.random() * 6.3, va: (Math.random() - .5) * .1, vita: 1, colore: i % 3 ? p.colore : "#ff7f97" });
+      }
+    }
+    function disegnaFreccia(f) {
+      c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.lineCap = "round"; c.lineJoin = "round";
+      c.strokeStyle = "#8a5a2b"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-46, 0); c.lineTo(-6, 0); c.stroke();
+      c.strokeStyle = "#e2305c"; c.lineWidth = 2;
+      c.stroke(new Path2D("M-46 0L-53 -6M-41 0L-48 -6M-36 0L-43 -6M-46 0L-53 6M-41 0L-48 6M-36 0L-43 6"));
+      c.rotate(-Math.PI / 2); c.scale(.62, .62); c.translate(0, -9); c.fillStyle = "#a90f3a"; c.fill(cuore);
+      c.restore();
+    }
+    function passo(t) {
+      var dt = Math.min(3, (t - (prima || t)) / 16.7); prima = t;
+      c.clearRect(0, 0, W, H);
+      palloni.forEach(function (p, n) {
+        p.y -= p.v * dt; p.x += Math.sin(t / 1300 + p.f) * .22 * dt;
+        if (p.y < -90) { palloni[n] = p = pallone(H + 30 + Math.random() * 80); if (freccia && palloni.indexOf(freccia.meta) < 0) freccia.meta = null; }
+        disegnaPallone(p, t);
+      });
+      if (!freccia && t > prossima) {
+        // bersaglio: un palloncino all'altezza del logo, così la freccia non passa sul saluto
+        var alto = document.getElementById("saluto").getBoundingClientRect().top - 25;
+        var scelti = palloni.filter(function (p) { return p.y > 30 && p.y < alto; });
+        if (scelti.length) {
+          var m = scelti[Math.floor(Math.random() * scelti.length)], daSinistra = m.x > W / 2;
+          freccia = { x: daSinistra ? -10 : W + 10, y: Math.min(alto, m.y + 30), a: 0, meta: m };
+        } else prossima = t + 500;
+      }
+      if (freccia) {
+        if (freccia.meta) freccia.a = Math.atan2(freccia.meta.y - freccia.y, freccia.meta.x - freccia.x);
+        freccia.x += Math.cos(freccia.a) * 6 * dt; freccia.y += Math.sin(freccia.a) * 6 * dt;
+        disegnaFreccia(freccia);
+        if (freccia.meta && Math.hypot(freccia.meta.x - freccia.x, freccia.meta.y - freccia.y) < 14) {
+          scoppia(freccia.meta);
+          palloni[palloni.indexOf(freccia.meta)] = pallone(H + 40);
+          freccia.meta = null;   // la freccia prosegue dritta ed esce
+        }
+        if (freccia.x < -70 || freccia.x > W + 70 || freccia.y < -70 || freccia.y > H + 70) { freccia = null; prossima = t + 3000 + Math.random() * 3000; }
+      }
+      pezzi = pezzi.filter(function (p) {
+        p.vx *= Math.pow(.97, dt); p.vy = Math.min(1.3, p.vy + .035 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; p.vita -= .007 * dt;
+        if (p.vita <= 0) return false;
+        c.save(); c.globalAlpha = Math.min(1, p.vita * 2); c.translate(p.x, p.y); c.rotate(p.a); c.scale(p.g, p.g);
+        c.fillStyle = p.colore; c.fill(cuore); c.restore();
+        return true;
+      });
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function festa() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now();
+      palloni.forEach(function (p) { if (p.y > -20 && p.y < H + 20) scoppia(p); });
+      palloni = palloni.map(function () { return pallone(H + 20 + Math.random() * H * .5); });
+      if (freccia) freccia.meta = null;
+    }
+    var tasto = document.getElementById("logo"), prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) festa();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    tasto.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      festa();
+    });
+    ridimensiona();
+    for (var i = 0; i < 11; i++) palloni.push(pallone(H * (.05 + i / 11 * 1.1)));
     addEventListener("resize", ridimensiona);
     requestAnimationFrame(passo);
   })();
