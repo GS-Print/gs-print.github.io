@@ -56,6 +56,11 @@
     --logo: #ffdf55; --cta: #ffdf55; --cta-testo: #26330f; --bordo: rgba(255,221,80,.55);
     --mimosa: linear-gradient(115deg, #dfa81b 0%, #ffdd4a 24%, #fffbd2 40%, #f3c22c 57%, #ffe97e 76%, #dfa81b 100%);
   }
+  body.ferragosto {
+    --bg1: #128a92; --bg2: #04242f; --testo: #fff8ea; --tenue: #b9e0dc;
+    --logo: #ffc65c; --cta: #ffc65c; --cta-testo: #4a1c10; --bordo: rgba(255,190,110,.6);
+    --sole: linear-gradient(115deg, #ff8a4c 0%, #ffd05c 24%, #fff4c8 40%, #ffb347 57%, #ffdf80 74%, #ff7f5c 100%);
+  }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100dvh;
@@ -100,8 +105,8 @@
   a:active { transform: scale(.98); }
   a:focus-visible { outline: 2px solid var(--testo); outline-offset: 3px; }
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  /* Epifania, San Valentino, Pasqua, Halloween, Festa della Mamma, del Papà, della Donna e Carnevale: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
-  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio), body.halloween main > :not(.marchio), body.mamma main > :not(.marchio), body.papa main > :not(.marchio), body.carnevale main > :not(.marchio), body.donna main > :not(.marchio) { position: relative; z-index: 1; }
+  /* Epifania, San Valentino, Pasqua, Halloween, Festa della Mamma, del Papà, della Donna, Carnevale e Ferragosto: le figure passano davanti al logo ma dietro ai testi e ai pulsanti */
+  body.epifania main > :not(.marchio), body.san-valentino main > :not(.marchio), body.pasqua main > :not(.marchio), body.halloween main > :not(.marchio), body.mamma main > :not(.marchio), body.papa main > :not(.marchio), body.carnevale main > :not(.marchio), body.donna main > :not(.marchio), body.ferragosto main > :not(.marchio) { position: relative; z-index: 1; }
   body.san-valentino #saluto strong { font-size: min(46px, 11.5vw); }
   body.san-valentino .riquadro { background: rgba(255,250,248,.72); }
   body.san-valentino main > a { background: rgba(255,250,248,.6); }
@@ -140,6 +145,11 @@
   body.donna .marchio { --alto: clamp(100px, min(20.5vh, 50vw), 240px); --alto: clamp(100px, min(20.5svh, 50vw), 240px); }
   body.donna .riquadro { background: rgba(16,30,12,.64); }
   body.donna main > a { background: rgba(16,30,12,.52); }
+  /* Ferragosto: oro e corallo del tramonto con riflesso su logo, saluto e pulsante */
+  body.ferragosto #logo, body.ferragosto a.scrivici { background: var(--sole); background-size: 220% 100%; border-color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.ferragosto #saluto strong { font-size: min(50px, 12.5vw); padding: 0 .12em; background: var(--sole); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: riflesso 6s ease-in-out infinite alternate; }
+  body.ferragosto .riquadro { background: rgba(3,32,42,.64); }
+  body.ferragosto main > a { background: rgba(3,32,42,.55); }
   body.epifania .riquadro { background: rgba(20,12,43,.55); }
   body.epifania main > a { background: rgba(20,12,43,.45); }
   /* Capodanno: oro metallico su logo, titolo, pulsanti e testi */
@@ -226,6 +236,7 @@
     [105, 106, "epifania", "Buona Epifania"],
     [208, 214, "san-valentino", "Buon San Valentino"],
     [302, 308, "donna", "Buona Festa<br>della Donna"],
+    [809, 815, "ferragosto", "Buon Ferragosto"],
     [1024, 1031, "halloween", "Buon Halloween"]
   ];
   var d = new Date(), prova = /^(?:(\d{4})-)?(\d\d)-(\d\d)$/.exec(parametri.get("data") || "");
@@ -250,12 +261,12 @@
   periodi.push([500 + domenica - 6, 500 + domenica, "mamma", "Buona Festa<br>della Mamma"]);
   // Festa del Papà: 13-19 marzo. In coda all'elenco perché vinca sulle Palme quando la Pasqua cade molto presto
   periodi.push([313, 319, "papa", "Buona Festa<br>del Papà"]);
-  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false, zucche = false, paperelle = false, orsi = false, maschere = false, mimose = false;
+  var nevica = false, fuochi = false, befana = false, cuori = false, coniglio = false, zucche = false, paperelle = false, orsi = false, maschere = false, mimose = false, surf = false;
   periodi.forEach(function (p) {
     if (oggi >= p[0] && oggi <= p[1]) {
       document.body.className = p[2];
       document.getElementById("saluto").innerHTML = "<small>GS Print ti augura</small><strong>" + p[3] + "</strong>";
-      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua, zucche e fantasmini a Halloween, fiori e paperelle per la mamma, orsi e ingranaggi per il papà, maschere e coriandoli a Carnevale, mimose per la donna: gli altri periodi cambiano colori e saluto
+      // neve a Natale, fuochi d'artificio a Capodanno, Befana all'Epifania, cuori a San Valentino, coniglio a Pasqua, zucche e fantasmini a Halloween, fiori e paperelle per la mamma, orsi e ingranaggi per il papà, maschere e coriandoli a Carnevale, mimose per la donna, pinguino sul surf a Ferragosto: gli altri periodi cambiano colori e saluto
       nevica = p[2] === "natale";
       fuochi = p[2] === "anno-nuovo";
       befana = p[2] === "epifania";
@@ -266,6 +277,7 @@
       orsi = p[2] === "papa";
       maschere = p[2] === "carnevale";
       mimose = p[2] === "donna";
+      surf = p[2] === "ferragosto";
     }
   });
 
@@ -2002,6 +2014,219 @@
     });
     ridimensiona();
     for (var q = 0; q < 16; q++) soffi.push({ x: Math.random() * W, y: Math.random() * H, v: .3 + Math.random() * .4, f: Math.random() * 6.3, g: 2 + Math.random() * 2 });
+    addEventListener("resize", ridimensiona);
+    requestAnimationFrame(passo);
+  })();
+
+  // Ferragosto: foglie di palma, ibisco e stella marina sul logo, gabbiani, bollicine e in fondo il mare al tramonto con barca, pallone e delfino;
+  // sul bordo del riquadro arriva un pinguino sul surf a cavallo di un'onda, fa una capriola, saluta e riparte.
+  // Toccando il logo o scuotendo il telefono piovono gelati, angurie e palloni.
+  if (surf) (function () {
+    var tela = document.getElementById("neve"), c = tela.getContext("2d");
+    var riquadro = document.querySelector(".riquadro"), logo = document.getElementById("logo");
+    var W, H, bolle = [], pioggia = [], gocce = [], giro = null, prossima = 900, prima = 0, inizio = 0, brio = 0, salto = 2500;
+    function tondo(colore, x, y, rx, ry, a) { c.fillStyle = colore; c.beginPath(); c.ellipse(x, y, rx, ry === undefined ? rx : ry, a || 0, 0, 6.3); c.fill(); }
+    function forma(colore, tracciato) { c.fillStyle = colore; c.fill(new Path2D(tracciato), "evenodd"); }
+    function linea(colore, spessore, tracciato) { c.strokeStyle = colore; c.lineWidth = spessore; c.lineCap = "round"; c.lineJoin = "round"; c.stroke(new Path2D(tracciato)); }
+    function dolce(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+
+    // foglia di palma lunga 78 verso destra, ricurva verso il basso. k: quanto è spuntata
+    function palma(k, chiaro, scuro) {
+      function y(x) { return -x * .42 + x * x / 125; }
+      for (var i = 0; i < 17; i++) {
+        var u = (i + 1) / 17, x = 78 * u, p = dolce(k * 1.8 - u * .8), m = (9 + 17 * Math.sin(Math.min(1, u * 1.15) * 2.9)) * p, piega = -.42 + 2 * x / 125;
+        [-1, 1].forEach(function (s) {
+          c.save(); c.translate(x, y(x)); c.rotate(Math.atan(piega) + s * (1.12 - u * .75));
+          c.fillStyle = s < 0 ? chiaro : scuro; c.beginPath(); c.moveTo(0, -1.3); c.quadraticCurveTo(m * .5, -2.9, m, s * 1.5); c.quadraticCurveTo(m * .5, 2.2, 0, 1.3); c.fill(); c.restore();
+        });
+      }
+      c.strokeStyle = "#cfe08a"; c.lineWidth = 1.5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); for (x = 4; x <= 78 * Math.min(1, k * 1.2); x += 4) c.lineTo(x, y(x)); c.stroke();
+    }
+    function ibisco(r, a, b) {
+      c.save(); c.scale(r / 20, r / 20);
+      for (var i = 0; i < 5; i++) { c.save(); c.rotate(i * 1.2566); forma(i % 2 ? a : b, "M0 0C-13 -5 -14 -19 -6 -20C-3 -22 -1 -19 0 -20C2 -22 5 -21 7 -19C14 -17 12 -5 0 0Z"); linea("rgba(255,255,255,.35)", .8, "M0 -4L-1 -15M1 -4L5 -13M-1 -4L-6 -12"); c.restore(); }
+      tondo("#a3163f", 0, 0, 4.5); linea("#ffe27a", 1.8, "M0 0Q5 -3 9 -10"); [[9, -11], [6.5, -9.5], [10.5, -8], [8, -6.5]].forEach(function (p) { tondo("#ffb52e", p[0], p[1], 1.4); }); c.restore();
+    }
+    function stella(r) {
+      c.save(); c.scale(r / 10, r / 10); c.lineJoin = "round"; c.fillStyle = c.strokeStyle = "#ff8f5e"; c.lineWidth = 3.6; c.beginPath();
+      for (var i = 0; i < 10; i++) { var a = i * .6283 - 1.5708, q = i % 2 ? 4 : 8.6; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke();
+      for (i = 0; i < 5; i++) for (var j = 1; j < 4; j++) { a = i * 1.2566 - 1.5708; tondo("#ffd3a8", Math.cos(a) * j * 2.5, Math.sin(a) * j * 2.5, .9 - j * .12); }
+      tondo("#5a2415", -1.7, -.6, .8); tondo("#5a2415", 1.7, -.6, .8); linea("#5a2415", .7, "M-1.2 1.200Q0 2.400 1.2 1.200"); c.restore();
+    }
+    // le tre foglie e il fiore stanno sull'angolo in alto a destra, stella e fiori su quello in basso a sinistra
+    function pallone(r, a) {
+      c.save(); c.rotate(a); c.scale(r / 10, r / 10);
+      ["#ff5f57", "#fff", "#ffcf3f", "#fff", "#2f9be0", "#fff"].forEach(function (colore, i) { c.fillStyle = colore; c.beginPath(); c.moveTo(-1.5, -2); c.arc(0, 0, 10, i * 1.0472, (i + 1) * 1.0472 + .02); c.fill(); });
+      tondo("#fff", -1.5, -2, 2); c.restore(); tondo("rgba(255,255,255,.35)", -r * .35, -r * .45, r * .3, r * .18, -.6);
+    }
+    function gelato(n) {
+      forma("#e0a05a", "M-7 0H7L0 19Z"); linea("#b9743a", .8, "M-4.5 1L2 13M0 1L3.500 8M4.5 1L-2 13M0 1L-3.500 8");
+      tondo(n ? "#fff3d6" : "#7a4a2f", 0, -10, 6.2); tondo(n ? "#8fdcc0" : "#ff9fb8", -3.6, -3, 6); tondo(n ? "#ff9fb8" : "#fff3d6", 3.8, -3, 6);
+      tondo("#e8283f", 1, -17, 2.4); linea("#5c8a3a", .8, "M1 -19Q2 -22 5 -22"); tondo("rgba(255,255,255,.5)", -5.5, -5.5, 1.6); tondo("rgba(255,255,255,.4)", -2, -12.5, 1.5);
+    }
+    function anguria() {
+      forma("#2f8f4a", "M-14 -5A14.500 14.500 0 0 0 14 -5Z"); forma("#d9f0b0", "M-12 -5A12.300 12.300 0 0 0 12 -5Z"); forma("#ff4f5e", "M-10.6 -5A10.800 10.800 0 0 0 10.600 -5Z");
+      [[-6, -2.5], [0, -2], [6, -2.5], [-3, 1.5], [3, 1.5]].forEach(function (p) { tondo("#3a1518", p[0], p[1], .8, 1.3); });
+    }
+    function ghiacciolo() {
+      forma("#e9c48f", "M-1.6 8H1.600V16Q0 18 -1.6 16Z"); c.save(); c.beginPath(); c.moveTo(-6, 9); c.lineTo(-6, -8); c.arc(0, -8, 6, 3.14, 6.283); c.lineTo(6, 9); c.closePath(); c.clip();
+      c.fillStyle = "#ffcf3f"; c.fillRect(-7, -15, 14, 30); c.fillStyle = "#ff8a3d"; c.fillRect(-7, -6, 14, 20); c.fillStyle = "#ff4f7a"; c.fillRect(-7, 2, 14, 12); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(-4, -9, 1.8, 15); c.restore();
+    }
+    function gabbiano(t, f) {
+      // batte le ali per un po' e poi plana: y è l'altezza della punta dell'ala
+      var batte = dolce(Math.sin(t / 1500 + f) * 2 + 1.2), y = -10 - 8 * Math.sin(t / 170 + f) * batte;
+      function ala(colore, x, largo) { c.fillStyle = colore; c.beginPath(); c.moveTo(x + 3.5, -1.5); c.quadraticCurveTo(x + 2, y * .75 - 3, x - largo, y); c.quadraticCurveTo(x - largo * .45, y * .5 + 1, x - 4, -.5); c.fill(); }
+      function punta(x, largo) { c.fillStyle = "#465862"; c.beginPath(); c.moveTo(x - largo, y); c.quadraticCurveTo(x - largo * .62, y * .93 - .8, x - largo * .45, y * .82 - 1); c.lineTo(x - largo * .6, y * .66); c.fill(); }
+      ala("#bcd0d9", 4.5, 5);
+      forma("#fff", "M-8 .3L-14 -1.500L-13.500 1.800ZM-10 .2C-6 -2.600 2 -3 5.500 -2.800C9.500 -3.600 11.300 -.5 8.500 .8C3 2.800 -5 2.300 -10 .2Z"); forma("#ffab3d", "M10 -1.900L14 -.5L9.800 .2Z"); tondo("#1d2b33", 8.2, -1.300, .7);
+      ala("#f4fafb", 1, 11); punta(1, 11);
+    }
+    function delfino() {
+      forma("#5d86a8", "M-17 0C-13 -9 2 -13 13 -5C16 -4.500 19 -3 20 -1.500C18 0 15 0 12 .5C2 4 -9 1 -17 0Z"); forma("#d5e8f0", "M14 -1C8 3 -3 3 -10 .5C-2 0 6 -1.5 14 -1Z");
+      forma("#46698a", "M-3 -9.500C-5 -14 -9 -15 -10 -14.500C-8 -12 -8 -9 -8 -7.500ZM2 1C0 5 -3 7 -5 7C-4 4 -4 2 -3 0ZM-15 0L-23 -5C-23 -1 -21 1 -20 1.500C-22 3 -22 6 -21 8Z"); tondo("#172a38", 12, -2.8, .9);
+    }
+
+    // onda che corre verso destra, base in y = 0
+    function onda(t, forza) {
+      var s = Math.sin(t / 240) * 1.2;
+      var g = c.createLinearGradient(0, -40, 0, 0); g.addColorStop(0, "#8ff0e4"); g.addColorStop(.45, "#2fbfc6"); g.addColorStop(1, "#0d7f96");
+      c.fillStyle = g; c.beginPath(); c.moveTo(-74, 0); c.bezierCurveTo(-58, -3, -52, -28, -34, -36 + s); c.bezierCurveTo(-24, -41 + s, -11, -38 + s, -8, -27 + s); c.bezierCurveTo(-14, -32 + s, -21, -29, -21, -21); c.bezierCurveTo(-20, -12, -6, -9, 12, -8); c.bezierCurveTo(30, -7, 42, -3, 56, 0); c.fill();
+      linea("rgba(255,255,255,.4)", 1.3, "M-60 -3C-50 -10 -46 -24 -35 -30M-50 -3C-42 -10 -38 -20 -29 -26M-39 -3C-33 -9 -31 -15 -25 -19M-26 -3C-22 -7 -17 -8 -10 -6");
+      for (var i = 0; i < 11; i++) { var u = i / 10, x = -40 + u * 33, y = -33 - Math.sin(u * 2.7) * 6 + (u > .8 ? (u - .8) * 42 : 0) + s; tondo("#fff", x, y + Math.sin(t / 130 + i * 2) * .8, 2.3 + (i % 3) * .7); }
+      for (i = 0; i < 8; i++) tondo("rgba(255,255,255,.85)", -8 + i * 8, -1 - (i % 2) + Math.sin(t / 110 + i) * .7, 2.7 - i * .15, 1.8);
+    }
+    // pinguino di lato verso destra, piedi in y = 0. saluta: 0-1, su: 0-1 (in aria)
+    function pinguino(t, saluta, su) {
+      var blu = "#243a5e", scuro = "#182a47", eq = Math.sin(t / 210) * .12;
+      // tavola
+      c.save(); c.translate(1, 2); c.rotate(-.06); forma("#ff6b57", "M-25 -1C-18 -4 14 -4 28 -7C22 1 -16 4 -25 -1Z"); linea("#fff2cf", 1.5, "M-20 -.8C-8 -1.8 10 -1.8 21 -4"); forma("#d1443c", "M-19 1L-21 6L-13 1.700Z"); c.restore();
+      tondo("#ff9d2e", -4, -1.5, 5, 2); tondo("#ff9d2e", 7, -1.8, 5, 2);
+      // ala dietro
+      c.save(); c.translate(8, -25); c.rotate(-1.05 + eq - su * .6); forma(scuro, "M-2.5 0C-4 8 -2 14 1 15C4 13 4 6 2.500 0Z"); c.restore();
+      forma(blu, "M-11 -7C-14 -20 -11 -34 0 -35C11 -34 14 -20 11 -7C8 -1 -8 -1 -11 -7Z"); forma("#fffaf0", "M-4 -5C-7 -18 -3 -28 4 -28C11 -27 12.500 -16 10 -6C7 -2 -1 -2 -4 -5Z");
+      // costume a fiori
+      c.save(); c.clip(new Path2D("M-11 -7C-14 -20 -11 -34 0 -35C11 -34 14 -20 11 -7C8 -1 -8 -1 -11 -7Z")); forma("#ff4f6d", "M-14 -13Q0 -10 14 -13V0H-14Z"); linea("#ffe27a", 1.6, "M-13 -12.500Q0 -9.500 13 -12.500");
+      [[-7, -6], [1, -5], [8, -7]].forEach(function (p) { for (var i = 0; i < 5; i++) tondo("#fff", p[0] + Math.cos(i * 1.257) * 1.4, p[1] + Math.sin(i * 1.257) * 1.4, .95); tondo("#ffcf3f", p[0], p[1], .8); }); c.restore();
+      // ala davanti: in equilibrio, o alzata per salutare
+      c.save(); c.translate(-8, -26); c.rotate(.95 - eq + su * .6 + saluta * (1.35 + Math.sin(t / 105) * .3)); forma(scuro, "M-3 0C-4.500 8 -2 15 1 16C4.500 14 4.500 6 3 0Z"); c.restore();
+      // testa
+      c.save(); c.translate(1, -37); c.rotate(saluta * -.07 + Math.sin(t / 420) * .04); tondo(blu, 0, 0, 11, 10.5); tondo("#fffaf0", 5, 1.8, 6.2, 6.6); tondo("#fffaf0", 5, -2.5, 5, 4.5);
+      forma(blu, "M-2 -9Q-7 -14 -10 -12Q-6 -11 -5 -8ZM0 -10Q-3 -16 -7 -16Q-3 -13 -3 -9Z");
+      tondo("rgba(255,110,110,.5)", 2.5, 4.2, 2, 1.3); forma("#ff9d2e", "M8.5 .5C12 0 15.500 1.500 17 3C14 5 10 5.500 8 4.500Z"); linea("#c9641a", .7, "M9 3.200Q13 3.800 16 3");
+      // occhiali da sole
+      linea("#ffcf3f", 1.6, "M-10 -2.500L1 -3"); forma("#1a1420", "M0 -5.500H7.800C8 -1 6.500 1 4 1C1.300 1 -.2 -1.500 0 -5.500ZM8.800 -5.500H13.200C13.500 -1.500 12.500 .5 11 .5C9.500 .5 8.700 -1.500 8.800 -5.500Z"); linea("#ffcf3f", 1.3, "M-.3 -5.800H13.500"); linea("rgba(255,255,255,.75)", 1, "M2 -3.500L4 -1.500M10 -3.500L11 -2.200");
+      c.restore();
+      // collana di fiori
+      ["#ffcf3f", "#ff7fa6", "#fff", "#ff9d2e", "#ff7fa6", "#ffcf3f"].forEach(function (f, i) { tondo(f, -6 + i * 3, -27.5 + Math.sin((i + .5) / 6 * 3.14) * 3, 2.1); });
+    }
+    function spruzza(x, y, n, forza) { for (var i = 0; i < n; i++) { var a = -1.57 + (Math.random() - .5) * 2.1, v = forza * (.4 + Math.random() * .6); gocce.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1 + Math.random() * 1.8 }); } }
+
+    function ridimensiona() {
+      var dpr = window.devicePixelRatio || 1;
+      W = tela.clientWidth; H = tela.clientHeight;
+      tela.width = W * dpr; tela.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function livello(x, t, n) { return [15, 10, 5][n] + Math.sin(x / [31, 24, 19][n] + t / [1100, -900, 700][n]) * 2.4 + Math.sin(x / 11 + t / 600 + n) * .7; }
+    function acqua(t, terra, n) {
+      c.fillStyle = ["#1c9aa6", "#127c8c", "#0b5e70"][n]; c.beginPath(); c.moveTo(0, terra); for (var x = 0; x <= W + 5; x += 5) c.lineTo(x, terra - livello(x, t, n)); c.lineTo(W, terra); c.fill();
+      c.strokeStyle = ["rgba(255,214,150,.75)", "rgba(200,255,246,.6)", "rgba(200,255,246,.45)"][n]; c.lineWidth = 1.2; c.beginPath(); for (x = 0; x <= W + 5; x += 5) c.lineTo(x, terra - livello(x, t, n)); c.stroke();
+    }
+
+    function passo(t) {
+      var ms = Math.min(50, t - (prima || t)), dt = ms / 16.7; prima = t; inizio = inizio || t; brio *= Math.pow(.985, dt);
+      var r = riquadro.getBoundingClientRect(), l = logo.getBoundingClientRect(), bordo = r.top + 1, i, x;
+      c.clearRect(0, 0, W, H);
+
+      bolle.forEach(function (p) {
+        p.y -= p.v * dt; p.x += Math.sin(t / 900 + p.f) * .3 * dt; if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+        tondo("rgba(190,255,248,.12)", p.x, p.y, p.g); c.strokeStyle = "rgba(210,255,250,.5)"; c.lineWidth = .8; c.beginPath(); c.arc(p.x, p.y, p.g, 0, 6.3); c.stroke(); tondo("rgba(255,255,255,.8)", p.x - p.g * .35, p.y - p.g * .35, p.g * .2);
+      });
+
+      // mare al tramonto in fondo alla pagina: segue lo scorrimento
+      var terra = Math.max(document.documentElement.scrollHeight - scrollY, H);
+      if (terra < H + 60) {
+        var sx = W * .8, sy = terra - 14, alone = c.createRadialGradient(sx, sy, 8, sx, sy, 46); alone.addColorStop(0, "rgba(255,170,90,.55)"); alone.addColorStop(1, "rgba(255,170,90,0)");
+        c.fillStyle = alone; c.fillRect(sx - 46, sy - 46, 92, 60); var sole = c.createLinearGradient(0, sy - 18, 0, sy); sole.addColorStop(0, "#ffe27a"); sole.addColorStop(1, "#ff7a50"); tondo(sole, sx, sy, 18);
+        acqua(t, terra, 0);
+        c.fillStyle = "rgba(255,196,110,.55)"; for (i = 0; i < 4; i++) { var lar = 15 - i * 2.5 + Math.sin(t / 300 + i * 2) * 3; c.fillRect(sx - lar, terra - 13 + i * 3, lar * 2, 1.2); }
+        // barca a vela
+        var bx = (t / 90 + W * .25) % (W + 60) - 30, by = terra - livello(bx, t, 0) + 2;
+        c.save(); c.translate(bx, by); c.rotate(Math.sin(t / 800) * .06); linea("#e9c48f", 1.2, "M0 -3V-25"); forma("#fff8ea", "M1.200 -25C10 -17 12 -10 12 -6H1.200Z"); forma("#ff8a5c", "M-1.200 -22C-7 -15 -9 -10 -9 -6H-1.200Z"); forma("#d9483b", "M-12 -4H14L10 2H-8Z"); linea("#fff8ea", 1, "M-11 -3H12.500"); c.restore();
+        // delfino che salta
+        if (t > salto) { var k = (t - salto) / 1300, dx = W * .42 + (k - .5) * 74; if (k > 1) { salto = t + 4500 + Math.random() * 3500; } else { c.save(); c.translate(dx, terra - 4 - Math.sin(k * 3.1416) * 26); c.rotate((k - .5) * 1.9); c.scale(.85, .85); delfino(); c.restore(); if ((k < .06 || k > .94) && Math.random() < .5) spruzza(dx, terra - 10, 2, 1.7); } }
+        acqua(t, terra, 1);
+        var px = W * .13 + Math.sin(t / 2600) * 8; c.save(); c.translate(px, terra - livello(px, t, 1) - 4); pallone(8, Math.sin(t / 2600) * 1.2); c.restore();
+        acqua(t, terra, 2);
+      }
+
+      // due gabbiani
+      for (i = 0; i < 2; i++) {
+        var largo = W + 80, gx = (t / (i ? 34 : 25) + i * largo * .55 + 60) % largo - 40, gy = l.top + l.height * (i ? .62 : .08) + Math.sin(t / 1100 + i * 2) * 9;
+        c.save(); c.translate(i ? W - gx : gx, gy); c.scale(i ? -1.05 : 1.25, i ? 1.05 : 1.25); gabbiano(t, i * 2); c.restore();
+      }
+
+      // logo: palma e ibisco in alto a destra, stella marina e ibischi in basso a sinistra
+      var scala = l.height / 183, vento = Math.sin(t / 1100) * (.03 + brio * .12);
+      c.save(); c.translate(l.left + l.width * .73, l.top + l.height * .06); c.scale(scala, scala);
+      [[-2.35, .72, 1], [-1.15, .8, 0], [.62, .72, 1], [-.25, .9, 0]].forEach(function (p, n) { var k = dolce((t - inizio - 200 - n * 160) / 1300); if (!k) return; c.save(); c.rotate(p[0] + vento * (n % 2 ? 1 : -1) + Math.sin(t / 900 + n) * .015); c.scale(p[1] * (.4 + .6 * k), p[1] * (.4 + .6 * k) * (p[0] < -1.5 ? -1 : 1)); palma(k, p[2] ? "#2f9d63" : "#4fbf74", p[2] ? "#1f7d50" : "#35a262"); c.restore(); });
+      var f1 = dolce((t - inizio - 900) / 700); if (f1) { c.save(); c.rotate(vento * 1.5 + (1 - f1)); ibisco(17 * f1, "#ff5f7e", "#ff7d93"); c.restore(); } c.restore();
+      c.save(); c.translate(l.left + l.width * .22, l.top + l.height * .93); c.scale(scala, scala);
+      var f2 = dolce((t - inizio - 1100) / 700), f3 = dolce((t - inizio - 1300) / 700), f4 = dolce((t - inizio - 1500) / 700);
+      if (f2) { c.save(); c.rotate(2.75); c.scale(.42 * f2, .42 * f2); palma(1, "#4fbf74", "#35a262"); c.restore(); c.save(); c.rotate(-1.9); c.scale(.4 * f2, .4 * f2); palma(1, "#2f9d63", "#1f7d50"); c.restore(); ibisco(16 * f2, "#ffa23d", "#ffb95c"); }
+      if (f3) { c.save(); c.translate(24, 6); c.rotate(.5 - vento); ibisco(11 * f3, "#ff5f7e", "#ff7d93"); c.restore(); }
+      if (f4) { c.save(); c.translate(-20, -17); c.rotate(-.25 + Math.sin(t / 700) * .08 + brio * Math.sin(t / 60) * .3); stella(12 * f4); c.restore(); } c.restore();
+
+      // pinguino sul surf: l'onda sale da dietro il riquadro, a un terzo si ferma per la capriola e il saluto
+      if (!giro && t > prossima) giro = { verso: Math.random() < .5 ? 1 : -1, avanti: 0, sosta: 0, tuffo: 0 };
+      if (giro) {
+        var lungo = r.width - 122, meta = lungo * .38, s = giro.sosta, p = giro.avanti, ferma = p >= meta && s < 3300;
+        var qui = giro.verso > 0 ? r.left + 70 + p : r.right - 70 - p;
+        if (ferma) { giro.sosta += ms; s = giro.sosta; } else giro.avanti += (.3 + .7 * Math.min(1, Math.abs(p - meta) / 45)) * dt;
+        var entra = dolce(p / 24), esce = dolce((p - lungo + 14) / 24), aria = Math.max(0, Math.min(1, (s - 200) / 950)), su = Math.sin(aria * 3.1416), saluta = dolce((s - 1500) / 300) * (1 - dolce((s - 2950) / 300));
+        if (aria > 0 && !giro.tuffo) { giro.tuffo = 1; spruzza(qui + giro.verso * 12, bordo - 8, 9, 2.6); }
+        if (aria === 1 && giro.tuffo === 1) { giro.tuffo = 2; spruzza(qui + giro.verso * 12, bordo - 8, 18, 3.4); }
+        if (Math.random() < .16 * dt && entra === 1 && !esce) spruzza(qui - giro.verso * 20, bordo - 34, 1, 1.5);
+        c.save(); c.beginPath(); c.rect(0, 0, W, bordo); c.clip();
+        c.translate(qui, bordo + 70 * (1 - entra) + 70 * esce); c.scale(giro.verso * .8, .8); onda(t);
+        c.translate(15, -8 + Math.sin(t / 240) * 1.2 - su * 26); c.translate(0, -22 * su); c.rotate(-.1 - 6.283 * dolce(aria)); c.translate(0, 22 * su); pinguino(t, saluta, su); c.restore();
+        if (p > lungo + 12) { giro = null; prossima = t + 4000 + Math.random() * 3000; }
+      }
+
+      gocce = gocce.filter(function (g) { g.vy += .11 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.g -= .012 * dt; if (g.g <= 0 || g.y > H) return false; tondo("rgba(214,255,250,.85)", g.x, g.y, g.g); return true; });
+      pioggia = pioggia.filter(function (p) {
+        p.vx *= Math.pow(.985, dt); p.vy = p.vy * Math.pow(.985, dt) + .06 * dt; p.x += (p.vx + Math.sin(t / 500 + p.f) * .4) * dt; p.y += p.vy * dt; p.a += p.va * dt;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(p.g, p.g); if (p.tipo === 0) gelato(0); else if (p.tipo === 1) anguria(); else if (p.tipo === 2) pallone(10, 0); else if (p.tipo === 3) ghiacciolo(); else if (p.tipo === 4) gelato(1); else stella(10); c.restore();
+        return p.y < H + 30;
+      });
+      requestAnimationFrame(passo);
+    }
+    var ultima = 0;
+    function omaggio() {
+      if (Date.now() - ultima < 900) return;
+      ultima = Date.now(); brio = 1;
+      for (var i = 0; i < 30; i++) pioggia.push({ x: Math.random() * W, y: -25 - Math.random() * H * .5, vx: 0, vy: 1, a: (Math.random() - .5) * 1.6, va: (Math.random() - .5) * .05, g: .8 + Math.random() * .4, tipo: i % 6, f: Math.random() * 6.3 });
+      var l = logo.getBoundingClientRect();
+      spruzza(l.left + l.width / 2, l.top + l.height * .6, 45, 6.5);
+    }
+    var prec = null, inAscolto = false;
+    function movimento(e) {
+      var a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      if (prec && Math.abs(a.x - prec[0]) + Math.abs(a.y - prec[1]) + Math.abs(a.z - prec[2]) > 22) omaggio();
+      prec = [a.x, a.y, a.z];
+    }
+    function ascolta() {
+      if (!inAscolto) { inAscolto = true; addEventListener("devicemotion", movimento); }
+    }
+    var serveConsenso = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function";
+    if (window.DeviceMotionEvent && !serveConsenso) ascolta();
+    logo.addEventListener("click", function () {
+      if (serveConsenso && !inAscolto)
+        DeviceMotionEvent.requestPermission().then(function (esito) { if (esito === "granted") ascolta(); }).catch(function () {});
+      omaggio();
+    });
+    ridimensiona();
+    for (var q = 0; q < 15; q++) bolle.push({ x: Math.random() * W, y: Math.random() * H, v: .25 + Math.random() * .4, f: Math.random() * 6.3, g: 2 + Math.random() * 3.5 });
     addEventListener("resize", ridimensiona);
     requestAnimationFrame(passo);
   })();
